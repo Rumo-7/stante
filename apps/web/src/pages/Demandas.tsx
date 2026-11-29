@@ -113,10 +113,15 @@ export function Demandas() {
 
   // Vindo de um aviso do sino (/demandas?abrir=ID): abre a demanda e limpa o parâmetro da URL
   const abrirParametro = parametros.get('abrir');
+  const [abrirAnterior, setAbrirAnterior] = useState<string | null>(null);
+  if (abrirParametro !== abrirAnterior) {
+    setAbrirAnterior(abrirParametro);
+    const id = Number(abrirParametro);
+    if (abrirParametro && Number.isInteger(id) && id > 0) setIdAberto(id);
+  }
+  // Mexer na URL é navegação (um sistema externo ao React): isso continua num efeito
   useEffect(() => {
     if (!abrirParametro) return;
-    const id = Number(abrirParametro);
-    if (Number.isInteger(id) && id > 0) setIdAberto(id);
     setParametros(
       (atuais) => {
         const novos = new URLSearchParams(atuais);
