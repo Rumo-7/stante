@@ -82,3 +82,25 @@ jobs:
       - name: Resumo da cobertura
         if: always()
         run: node .github/scripts/resumo-cobertura.mjs >> "$GITHUB_STEP_SUMMARY"
+
+  # Separado do "qualidade" de propósito: um aviso publicado hoje não deve travar um PR que
+  # nem mexe em dependências. Falha só com vulnerabilidade crítica nas dependências de produção;
+  # as demais aparecem no resumo do job e chegam como PR do Dependabot.
+  auditoria:
+    name: auditoria
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # O npm audit só lê o package-lock.json: não precisa instalar as dependências
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Resumo das vulnerabilidades (produção)
+        run: npm audit --json --omit=dev | node .github/scripts/resumo-auditoria.mjs >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Falhar com vulnerabilidade crítica (produção)
+        run: npm audit --omit=dev --audit-level=critical
