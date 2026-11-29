@@ -47,6 +47,8 @@ function detectarTipo(conteudo: Buffer): TipoDetectado | null {
 function limparNome(original: string): string {
   // O parser de upload entrega o nome como latin1; se for só isso, refaz a leitura em UTF-8
   let nome = original;
+  // A faixa \x00-\xFF é proposital: é o próprio latin1, caracteres de controle incluídos
+  // eslint-disable-next-line no-control-regex
   if (/^[\x00-\xFF]*$/.test(original)) {
     const reinterpretado = Buffer.from(original, 'latin1').toString('utf8');
     if (!reinterpretado.includes('�')) nome = reinterpretado;
