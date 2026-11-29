@@ -74,7 +74,10 @@ export class GeradorGroq implements GeradorDeTexto {
       if (erro instanceof Error && (erro.name === 'TimeoutError' || erro.name === 'AbortError')) {
         throw new ErroHttp(504, 'O serviço de IA não respondeu a tempo. Tente novamente.');
       }
-      console.error('Falha de rede ao chamar o serviço de IA:', erro instanceof Error ? erro.name : 'erro desconhecido');
+      console.error(
+        'Falha de rede ao chamar o serviço de IA:',
+        erro instanceof Error ? erro.name : 'erro desconhecido',
+      );
       throw new ErroHttp(502, 'Não foi possível falar com o serviço de IA. Tente novamente em instantes.');
     }
 

@@ -3,7 +3,14 @@ import { adicionarDias, DIAS_PRAZO_PADRAO, hojeNoFuso } from '@stante/shared';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../app';
 import { prisma } from '../../db';
-import { criarDemanda, criarDemandante, criarFiscal, criarUsuarioComSessao, data, limparBanco } from '../../test/fixtures';
+import {
+  criarDemanda,
+  criarDemandante,
+  criarFiscal,
+  criarUsuarioComSessao,
+  data,
+  limparBanco,
+} from '../../test/fixtures';
 
 const app = createApp();
 
@@ -100,7 +107,10 @@ describe('POST /api/demandas/importacao', () => {
     expect(avisos.map((a) => a.tipo)).toEqual(['demanda_atribuida']);
 
     // O histórico conta de onde ela veio
-    const historico = await request(app).get(`/api/demandas/${demanda!.id}/historico`).set('Cookie', cookie).expect(200);
+    const historico = await request(app)
+      .get(`/api/demandas/${demanda!.id}/historico`)
+      .set('Cookie', cookie)
+      .expect(200);
     expect(historico.body[0].descricao).toBe('Demanda importada da planilha (processo SEI 25000.000001/2026-11)');
   });
 
@@ -116,7 +126,12 @@ describe('POST /api/demandas/importacao', () => {
   it('a busca da lista de demandas encontra pelo processo SEI', async () => {
     const { cookie } = await criarUsuarioComSessao('gestor');
     const orgao = await criarDemandante();
-    await criarDemanda({ demandanteId: orgao.id, assunto: 'Com processo', prazo: data(hoje()), processoSei: '25000.999999/2026-01' });
+    await criarDemanda({
+      demandanteId: orgao.id,
+      assunto: 'Com processo',
+      prazo: data(hoje()),
+      processoSei: '25000.999999/2026-01',
+    });
     await criarDemanda({ demandanteId: orgao.id, assunto: 'Sem processo', prazo: data(hoje()) });
 
     const res = await request(app).get('/api/demandas?busca=999999').set('Cookie', cookie).expect(200);

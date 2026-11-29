@@ -142,7 +142,11 @@ describe('avaliarRisco', () => {
       // mediana 3: o limite é max(ceil(4,5), 5) = 5
       // Já há 1 ponto do prazo apertado (15 dias para um típico de 14). Se a carga 4 contasse como
       // sobrecarga, seriam 2 pontos e a demanda apareceria; como não conta, continua sem alerta.
-      const ctx = contexto({ cargaDoFiscal: new Map([[1, 4]]), cargaTipicaDaEquipe: 3, ritmoGeral: { medianaDias: 14, amostra: 9 } });
+      const ctx = contexto({
+        cargaDoFiscal: new Map([[1, 4]]),
+        cargaTipicaDaEquipe: 3,
+        ritmoGeral: { medianaDias: 14, amostra: 9 },
+      });
       expect(avaliarRisco(demanda(), ctx)).toBeNull();
     });
   });
@@ -155,7 +159,10 @@ describe('avaliarRisco', () => {
   });
 
   it('em andamento não recebe o aviso de "não iniciada"', () => {
-    const risco = avaliarRisco(demanda({ status: 'em_andamento', cadastro: '2026-09-30', prazo: '2026-10-15', fiscalId: null }), contexto());
+    const risco = avaliarRisco(
+      demanda({ status: 'em_andamento', cadastro: '2026-09-30', prazo: '2026-10-15', fiscalId: null }),
+      contexto(),
+    );
     expect(risco?.motivos.join(' ')).not.toContain('Ainda não foi iniciada');
   });
 
@@ -191,16 +198,23 @@ describe('GET /api/radar', () => {
     for (let i = 1; i <= 3; i += 1) {
       const createdAt = new Date(Date.now() - (diasAtras + i) * DIA_MS);
       await criarDemanda({
-        demandanteId, assunto: 'histórico', prazo: data(em(-30)), status: 'concluida',
-        createdAt, concluidaEm: new Date(createdAt.getTime() + 20 * DIA_MS),
+        demandanteId,
+        assunto: 'histórico',
+        prazo: data(em(-30)),
+        status: 'concluida',
+        createdAt,
+        concluidaEm: new Date(createdAt.getTime() + 20 * DIA_MS),
       });
     }
   }
 
   const nova = (demandanteId: number, prazoEmDias: number, extras: Partial<Prisma.DemandaUncheckedCreateInput> = {}) =>
     criarDemanda({
-      demandanteId, assunto: 'em andamento', prazo: data(em(prazoEmDias)),
-      createdAt: new Date(Date.now() - 2 * DIA_MS), ...extras,
+      demandanteId,
+      assunto: 'em andamento',
+      prazo: data(em(prazoEmDias)),
+      createdAt: new Date(Date.now() - 2 * DIA_MS),
+      ...extras,
     });
 
   const radar = (cookie: string) => request(app).get('/api/radar').set('Cookie', cookie);
@@ -273,7 +287,11 @@ describe('GET /api/radar', () => {
 
     const res = await radar(gestor.cookie).expect(200);
 
-    expect(res.body.itens.map((i: { demandaId: number }) => i.demandaId)).toEqual([altoPerto.id, altoLonge.id, medio.id]);
+    expect(res.body.itens.map((i: { demandaId: number }) => i.demandaId)).toEqual([
+      altoPerto.id,
+      altoLonge.id,
+      medio.id,
+    ]);
     expect(res.body.itens.map((i: { nivel: string }) => i.nivel)).toEqual(['alto', 'alto', 'medio']);
     expect(res.body.totais).toEqual({ alto: 2, medio: 1 });
   });
@@ -292,7 +310,9 @@ describe('GET /api/radar', () => {
     const doGestor = await radar(gestor.cookie).expect(200);
 
     expect(doInspetor.body.itens.map((i: { demandaId: number }) => i.demandaId)).toEqual([minha.id]);
-    expect(doGestor.body.itens.map((i: { demandaId: number }) => i.demandaId).sort()).toEqual([minha.id, alheia.id].sort());
+    expect(doGestor.body.itens.map((i: { demandaId: number }) => i.demandaId).sort()).toEqual(
+      [minha.id, alheia.id].sort(),
+    );
   });
 
   it('fiscal sobrecarregado entra na conta (comparando com a mediana da equipe)', async () => {

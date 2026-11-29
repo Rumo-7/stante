@@ -44,8 +44,26 @@ export type Campo =
  * de um jeito; aqui ficam as variações mais prováveis. Para aceitar outra, é só acrescentar.
  */
 const NOMES_DE_COLUNA: Record<Campo, string[]> = {
-  processoSei: ['processo sei', 'processo', 'n processo', 'n do processo', 'numero do processo', 'n sei', 'numero sei', 'sei', 'nup'],
-  recebidaEm: ['data de recebimento', 'recebimento', 'recebida em', 'recebido em', 'data de entrada', 'entrada', 'data'],
+  processoSei: [
+    'processo sei',
+    'processo',
+    'n processo',
+    'n do processo',
+    'numero do processo',
+    'n sei',
+    'numero sei',
+    'sei',
+    'nup',
+  ],
+  recebidaEm: [
+    'data de recebimento',
+    'recebimento',
+    'recebida em',
+    'recebido em',
+    'data de entrada',
+    'entrada',
+    'data',
+  ],
   demandante: ['orgao demandante', 'orgao', 'demandante', 'solicitante', 'orgao solicitante', 'origem'],
   tipoDocumento: ['tipo de documento', 'tipo do documento', 'tipo'],
   numeroDocumento: ['n do documento', 'numero do documento', 'n documento', 'numero documento', 'n oficio', 'oficio'],
@@ -285,8 +303,12 @@ export function analisarPlanilha(linhas: string[][], contexto: ContextoImportaca
     } else {
       const achado = buscarDemandante(textoDemandante);
       if ('registro' in achado) demandante = achado.registro;
-      else if (achado.erro === 'ambiguo') erros.push(`Órgão "${textoDemandante}" corresponde a mais de um cadastro; use o nome completo.`);
-      else erros.push(`Órgão "${textoDemandante}" não está cadastrado no Stante. Cadastre-o em Demandantes e importe de novo.`);
+      else if (achado.erro === 'ambiguo')
+        erros.push(`Órgão "${textoDemandante}" corresponde a mais de um cadastro; use o nome completo.`);
+      else
+        erros.push(
+          `Órgão "${textoDemandante}" não está cadastrado no Stante. Cadastre-o em Demandantes e importe de novo.`,
+        );
     }
 
     // Fiscal (opcional)
@@ -295,7 +317,8 @@ export function analisarPlanilha(linhas: string[][], contexto: ContextoImportaca
     if (textoFiscal) {
       const achado = buscarFiscal(textoFiscal);
       if ('registro' in achado) fiscal = achado.registro;
-      else if (achado.erro === 'ambiguo') erros.push(`Responsável "${textoFiscal}" corresponde a mais de um fiscal; use o nome completo.`);
+      else if (achado.erro === 'ambiguo')
+        erros.push(`Responsável "${textoFiscal}" corresponde a mais de um fiscal; use o nome completo.`);
       else erros.push(`Responsável "${textoFiscal}" não é um fiscal cadastrado. Deixe em branco ou corrija o nome.`);
     }
 

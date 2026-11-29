@@ -1,6 +1,13 @@
 import { adicionarDias, DIAS_PRAZO_PADRAO } from '@stante/shared';
 import { describe, expect, it } from 'vitest';
-import { analisarPlanilha, criarBusca, lerData, mapearCabecalho, normalizar, type ContextoImportacao } from './analisar';
+import {
+  analisarPlanilha,
+  criarBusca,
+  lerData,
+  mapearCabecalho,
+  normalizar,
+  type ContextoImportacao,
+} from './analisar';
 
 const HOJE = '2026-11-24';
 
@@ -15,7 +22,15 @@ const contexto = (extras: Partial<ContextoImportacao> = {}): ContextoImportacao 
   ...extras,
 });
 
-const CABECALHO = ['Processo SEI', 'Data de recebimento', 'Órgão demandante', 'Assunto', 'Prazo', 'Responsável', 'Situação'];
+const CABECALHO = [
+  'Processo SEI',
+  'Data de recebimento',
+  'Órgão demandante',
+  'Assunto',
+  'Prazo',
+  'Responsável',
+  'Situação',
+];
 
 /** Analisa uma planilha com o cabeçalho padrão e devolve a primeira linha de dados. */
 const analisarUma = (linha: string[], ctx = contexto()) => analisarPlanilha([CABECALHO, linha], ctx).linhas[0]!;
@@ -81,7 +96,15 @@ describe('criarBusca', () => {
 
 describe('analisarPlanilha', () => {
   it('linha completa vira uma demanda pronta para gravar', () => {
-    const linha = analisarUma(['25000.012345/2026-11', '03/11/2026', 'MPT', 'Inspeção em frigorífico', '03/12/2026', 'Carlos Melo', 'Em andamento']);
+    const linha = analisarUma([
+      '25000.012345/2026-11',
+      '03/11/2026',
+      'MPT',
+      'Inspeção em frigorífico',
+      '03/12/2026',
+      'Carlos Melo',
+      'Em andamento',
+    ]);
     expect(linha.erros).toEqual([]);
     expect(linha.linha).toBe(2);
     expect(linha.dados).toEqual({
@@ -102,7 +125,11 @@ describe('analisarPlanilha', () => {
 
   it('sem prazo e sem recebimento, conta a partir de hoje; situação vazia vira "aberta"', () => {
     const linha = analisarUma(['', '', 'MPT', 'Laudo', '', '', '']);
-    expect(linha.dados).toMatchObject({ prazo: adicionarDias(HOJE, DIAS_PRAZO_PADRAO), recebidaEm: null, status: 'aberta' });
+    expect(linha.dados).toMatchObject({
+      prazo: adicionarDias(HOJE, DIAS_PRAZO_PADRAO),
+      recebidaEm: null,
+      status: 'aberta',
+    });
   });
 
   it('órgão ou fiscal desconhecido vira erro na linha, com a orientação', () => {
@@ -125,7 +152,9 @@ describe('analisarPlanilha', () => {
       'Data de recebimento "31/02/2026" inválida. Use dd/mm/aaaa.',
       'Prazo "logo" inválido. Use dd/mm/aaaa ou deixe em branco.',
     ]);
-    expect(analisarUma(['', '01/12/2026', 'MPT', 'Laudo', '', '', '']).erros).toContain('Data de recebimento no futuro.');
+    expect(analisarUma(['', '01/12/2026', 'MPT', 'Laudo', '', '', '']).erros).toContain(
+      'Data de recebimento no futuro.',
+    );
     expect(analisarUma(['', '10/11/2026', 'MPT', 'Laudo', '05/11/2026', '', '']).erros).toContain(
       'Prazo anterior à data de recebimento.',
     );
@@ -133,7 +162,12 @@ describe('analisarPlanilha', () => {
 
   it('não deixa repetir processo, nem dentro da planilha nem com o que já está no Stante', () => {
     const analise = analisarPlanilha(
-      [CABECALHO, ['111', '', 'MPT', 'A', '', '', ''], ['111', '', 'MPT', 'B', '', '', ''], ['222', '', 'MPT', 'C', '', '', '']],
+      [
+        CABECALHO,
+        ['111', '', 'MPT', 'A', '', '', ''],
+        ['111', '', 'MPT', 'B', '', '', ''],
+        ['222', '', 'MPT', 'C', '', '', ''],
+      ],
       contexto({ processosExistentes: new Set(['222']) }),
     );
     expect(analise.linhas.map((l) => l.erros)).toEqual([
@@ -161,9 +195,15 @@ describe('analisarPlanilha', () => {
   });
 
   it('recusa o arquivo inteiro quando falta coluna obrigatória ou não há dados', () => {
-    expect(() => analisarPlanilha([['Processo', 'Prazo'], ['1', '']], contexto())).toThrow(
-      /coluna "Órgão demandante" e "Assunto"/,
-    );
+    expect(() =>
+      analisarPlanilha(
+        [
+          ['Processo', 'Prazo'],
+          ['1', ''],
+        ],
+        contexto(),
+      ),
+    ).toThrow(/coluna "Órgão demandante" e "Assunto"/);
     expect(() => analisarPlanilha([CABECALHO], contexto())).toThrow(/nenhuma demanda/);
     expect(() => analisarPlanilha([], contexto())).toThrow(/vazio/);
   });

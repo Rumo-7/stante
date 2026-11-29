@@ -19,7 +19,11 @@ import { sugerirFiscais } from '../fiscais/sugestao';
 const consultaSugestaoSchema = z.object({
   demandanteId: z.preprocess(
     (valor) => (valor === '' ? undefined : valor),
-    z.coerce.number({ invalid_type_error: 'Órgão inválido.' }).int('Órgão inválido.').positive('Órgão inválido.').optional(),
+    z.coerce
+      .number({ invalid_type_error: 'Órgão inválido.' })
+      .int('Órgão inválido.')
+      .positive('Órgão inválido.')
+      .optional(),
   ),
 });
 

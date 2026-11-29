@@ -60,13 +60,28 @@ describe('POST /api/me/senha (trocar a própria senha)', () => {
   });
 
   it.each([
-    ['nova senha curta', { novaSenha: 'curta', confirmarNovaSenha: 'curta' }, 'A nova senha deve ter pelo menos 8 caracteres.'],
+    [
+      'nova senha curta',
+      { novaSenha: 'curta', confirmarNovaSenha: 'curta' },
+      'A nova senha deve ter pelo menos 8 caracteres.',
+    ],
     ['confirmação diferente', { confirmarNovaSenha: 'nao-bate-com-a-nova' }, 'As senhas não coincidem.'],
-    ['nova igual à atual', { novaSenha: SENHA, confirmarNovaSenha: SENHA }, 'A nova senha deve ser diferente da atual.'],
-    ['nova longa demais para o bcrypt', { novaSenha: 'a'.repeat(73), confirmarNovaSenha: 'a'.repeat(73) }, 'A nova senha deve ter no máximo 72 caracteres.'],
+    [
+      'nova igual à atual',
+      { novaSenha: SENHA, confirmarNovaSenha: SENHA },
+      'A nova senha deve ser diferente da atual.',
+    ],
+    [
+      'nova longa demais para o bcrypt',
+      { novaSenha: 'a'.repeat(73), confirmarNovaSenha: 'a'.repeat(73) },
+      'A nova senha deve ter no máximo 72 caracteres.',
+    ],
   ])('rejeita %s', async (_nome, alteracao, mensagem) => {
     const { cookie } = await usuarioComSenha();
-    const res = await request(app).post('/api/me/senha').set('Cookie', cookie).send({ ...corpo, ...alteracao });
+    const res = await request(app)
+      .post('/api/me/senha')
+      .set('Cookie', cookie)
+      .send({ ...corpo, ...alteracao });
     expect(res.status).toBe(400);
     expect(res.body.erro).toBe(mensagem);
   });
@@ -129,7 +144,11 @@ describe('POST /api/usuarios/:id/redefinir-senha (gestor)', () => {
 
     await pessoa
       .post('/api/me/senha')
-      .send({ senhaAtual: body.senhaProvisoria, novaSenha: 'minha-senha-nova-1', confirmarNovaSenha: 'minha-senha-nova-1' })
+      .send({
+        senhaAtual: body.senhaProvisoria,
+        novaSenha: 'minha-senha-nova-1',
+        confirmarNovaSenha: 'minha-senha-nova-1',
+      })
       .expect(200);
 
     await pessoa.get('/api/demandas').expect(200);

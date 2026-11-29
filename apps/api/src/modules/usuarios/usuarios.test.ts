@@ -138,7 +138,12 @@ describe('vínculo do inspetor com um fiscal', () => {
     const inspetor = await criarUsuarioComSessao('inspetor');
     const fiscal = await criarFiscal('Fiscal A');
     const orgao = await criarDemandante();
-    await criarDemanda({ demandanteId: orgao.id, fiscalId: fiscal.id, assunto: 'do fiscal A', prazo: data(adicionarDias(hojeNoFuso(), 30)) });
+    await criarDemanda({
+      demandanteId: orgao.id,
+      fiscalId: fiscal.id,
+      assunto: 'do fiscal A',
+      prazo: data(adicionarDias(hojeNoFuso(), 30)),
+    });
 
     const antes = await request(app).get('/api/demandas').set('Cookie', inspetor.cookie).expect(200);
     expect(antes.body).toEqual([]);
@@ -181,7 +186,9 @@ describe('vínculo do inspetor com um fiscal', () => {
     const representante = await criarUsuarioComSessao('representante');
     const fiscal = await criarFiscal('Qualquer');
 
-    expect((await alterar(gestor.cookie, inspetor.user.id, { fiscalId: 999999 })).body.erro).toBe('Fiscal não encontrado.');
+    expect((await alterar(gestor.cookie, inspetor.user.id, { fiscalId: 999999 })).body.erro).toBe(
+      'Fiscal não encontrado.',
+    );
     const perfilErrado = await alterar(gestor.cookie, representante.user.id, { fiscalId: fiscal.id });
     expect(perfilErrado.status).toBe(400);
     expect(perfilErrado.body.erro).toBe('Só inspetores podem ser vinculados a um fiscal.');
@@ -208,7 +215,9 @@ describe('vínculo do representante com um órgão', () => {
     const vinculado = await alterar(gestor.cookie, representante.user.id, { demandanteId: orgaoA.id }).expect(200);
     expect(vinculado.body).toMatchObject({ demandanteId: orgaoA.id, demandante: 'Órgão A' });
 
-    const trocado = await alterar(gestor.cookie, representante.user.id, { demandanteId: String(orgaoB.id) }).expect(200);
+    const trocado = await alterar(gestor.cookie, representante.user.id, { demandanteId: String(orgaoB.id) }).expect(
+      200,
+    );
     expect(trocado.body.demandanteId).toBe(orgaoB.id);
 
     const removido = await alterar(gestor.cookie, representante.user.id, { demandanteId: null }).expect(200);
@@ -221,7 +230,9 @@ describe('vínculo do representante com um órgão', () => {
     const inspetor = await criarUsuarioComSessao('inspetor');
     const orgao = await criarDemandante();
 
-    expect((await alterar(gestor.cookie, representante.user.id, { demandanteId: 999999 })).body.erro).toBe('Órgão não encontrado.');
+    expect((await alterar(gestor.cookie, representante.user.id, { demandanteId: 999999 })).body.erro).toBe(
+      'Órgão não encontrado.',
+    );
     expect((await alterar(gestor.cookie, inspetor.user.id, { demandanteId: orgao.id })).status).toBe(400);
   });
 

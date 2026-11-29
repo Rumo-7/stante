@@ -180,8 +180,12 @@ describe('registro da validação', () => {
     const gestor = await criarUsuarioComSessao('gestor');
     const demandante = await criarDemandante();
     const demanda = await criarDemanda({
-      demandanteId: demandante.id, fiscalId: fiscal.id, assunto: 'Denúncia', prazo: data(em(3)),
-      status: 'em_analise', origem: 'campo',
+      demandanteId: demandante.id,
+      fiscalId: fiscal.id,
+      assunto: 'Denúncia',
+      prazo: data(em(3)),
+      status: 'em_analise',
+      origem: 'campo',
     });
     return { gestor, fiscal, demanda };
   }
@@ -205,7 +209,8 @@ describe('registro da validação', () => {
 
   it('validar sem ajustes registra só a validação, e validar de novo (409) não duplica', async () => {
     const { gestor, demanda } = await demandaEmAnalise();
-    const validar = () => request(app).post(`/api/demandas/${demanda.id}/validar`).set('Cookie', gestor.cookie).send({});
+    const validar = () =>
+      request(app).post(`/api/demandas/${demanda.id}/validar`).set('Cookie', gestor.cookie).send({});
 
     await validar().expect(200);
     await validar().expect(409);
@@ -272,8 +277,12 @@ describe('reabertura de demanda concluída', () => {
     const fiscal = await criarFiscal('Meu', inspetor.user.id);
     const demandante = await criarDemandante();
     const demanda = await criarDemanda({
-      demandanteId: demandante.id, fiscalId: fiscal.id, assunto: 'x', prazo: data(em(30)),
-      status: 'concluida', concluidaEm: new Date(),
+      demandanteId: demandante.id,
+      fiscalId: fiscal.id,
+      assunto: 'x',
+      prazo: data(em(30)),
+      status: 'concluida',
+      concluidaEm: new Date(),
     });
 
     const res = await alterar(inspetor.cookie, demanda.id, { status: 'aberta', motivo: 'Quero reabrir' });

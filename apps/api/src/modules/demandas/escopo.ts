@@ -14,9 +14,7 @@ export function escopoDemandas(usuario: UsuarioLogado): Prisma.DemandaWhereInput
       return usuario.fiscalId ? { fiscalId: usuario.fiscalId } : NADA;
     case 'representante':
       // Só o órgão dele, e nunca o que ainda está em análise interna
-      return usuario.demandanteId
-        ? { demandanteId: usuario.demandanteId, status: { not: 'em_analise' } }
-        : NADA;
+      return usuario.demandanteId ? { demandanteId: usuario.demandanteId, status: { not: 'em_analise' } } : NADA;
   }
 }
 

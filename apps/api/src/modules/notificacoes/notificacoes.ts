@@ -65,7 +65,11 @@ function destinatarios(candidatos: (number | null | undefined)[], autorId: numbe
 
 // ---- Avisos por evento (chamados dentro da transação da ação que os causa) ----
 
-export async function notificarAbertaEmCampo(cliente: Cliente, demanda: DemandaResumo, autor: { id: number; nome: string }) {
+export async function notificarAbertaEmCampo(
+  cliente: Cliente,
+  demanda: DemandaResumo,
+  autor: { id: number; nome: string },
+) {
   const gestores = destinatarios(await idsDosGestores(cliente), autor.id);
   await gravar(
     cliente,
@@ -162,11 +166,13 @@ export async function gerarAlertasDePrazo(hoje: string = hojeNoFuso(env.TZ_NEGOC
       const mensagem = `${rotulo(demanda)} — venceu em ${formatarDataBr(prazo)} (há ${atraso} dia${atraso === 1 ? '' : 's'})`;
       // O fiscal e todos os gestores
       for (const userId of new Set([fiscalUserId, ...gestores])) {
-        if (userId !== null) itens.push({ userId, demandaId: demanda.id, tipo: 'prazo_vencido', chave: prazo, mensagem });
+        if (userId !== null)
+          itens.push({ userId, demandaId: demanda.id, tipo: 'prazo_vencido', chave: prazo, mensagem });
       }
     } else if (fiscalUserId !== null) {
       // Prazo crítico: só o fiscal (os gestores veem o alerta no dashboard)
-      const quando = dias === 0 ? 'vence hoje' : `vence em ${dias} dia${dias === 1 ? '' : 's'} (${formatarDataBr(prazo)})`;
+      const quando =
+        dias === 0 ? 'vence hoje' : `vence em ${dias} dia${dias === 1 ? '' : 's'} (${formatarDataBr(prazo)})`;
       itens.push({
         userId: fiscalUserId,
         demandaId: demanda.id,

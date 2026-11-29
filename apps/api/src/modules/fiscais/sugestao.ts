@@ -26,15 +26,15 @@ const PESO_EM_RISCO = 3;
 const BONUS_JA_ATENDEU_O_ORGAO = 1;
 
 export function calcularPontos(ativas: number, emRisco: number, atendimentosDoOrgao: number): number {
-  return (
-    ativas * PESO_ATIVA +
-    emRisco * PESO_EM_RISCO -
-    (atendimentosDoOrgao > 0 ? BONUS_JA_ATENDEU_O_ORGAO : 0)
-  );
+  return ativas * PESO_ATIVA + emRisco * PESO_EM_RISCO - (atendimentosDoOrgao > 0 ? BONUS_JA_ATENDEU_O_ORGAO : 0);
 }
 
 export function resumir(ativas: number, emRisco: number, atendimentosDoOrgao: number): string {
-  const partes = [ativas === 0 ? 'sem demandas ativas' : `${ativas} demanda${ativas === 1 ? '' : 's'} ativa${ativas === 1 ? '' : 's'}`];
+  const partes = [
+    ativas === 0
+      ? 'sem demandas ativas'
+      : `${ativas} demanda${ativas === 1 ? '' : 's'} ativa${ativas === 1 ? '' : 's'}`,
+  ];
   if (emRisco > 0) partes.push(`${emRisco} com prazo crítico ou vencido`);
   if (atendimentosDoOrgao > 0) partes.push('já atendeu este órgão');
   return partes.join(' · ');

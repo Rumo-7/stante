@@ -46,8 +46,7 @@ dashboardRouter.get('/', exigirLogin, async (req, res) => {
   const onde = (...condicoes: Prisma.DemandaWhereInput[]): Prisma.DemandaWhereInput => ({
     AND: [escopo, ...semPeriodo, ...periodo, ...condicoes],
   });
-  const contar = (...condicoes: Prisma.DemandaWhereInput[]) =>
-    prisma.demanda.count({ where: onde(...condicoes) });
+  const contar = (...condicoes: Prisma.DemandaWhereInput[]) => prisma.demanda.count({ where: onde(...condicoes) });
 
   const meses = ultimosMeses(hoje, MESES_NA_TENDENCIA);
   // Começa um dia antes do 1º mês da janela para absorver a diferença de fuso; o filtro fino é feito abaixo
@@ -140,9 +139,7 @@ dashboardRouter.get('/', exigirLogin, async (req, res) => {
     prazoCritico,
     vencidas,
     concluidas,
-    porDemandante: ordenarPorQuantidade(
-      [...porTipo].map(([tipo, quantidade]) => ({ tipo, quantidade })),
-    ),
+    porDemandante: ordenarPorQuantidade([...porTipo].map(([tipo, quantidade]) => ({ tipo, quantidade }))),
     // Carga da equipe é informação de gestão: os demais perfis recebem lista vazia
     cargaFiscais: ordenarPorQuantidade(
       porFiscalBruto.map((grupo) => ({

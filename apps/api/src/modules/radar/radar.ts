@@ -127,7 +127,9 @@ export async function calcularRadar(
   // Mais arriscadas primeiro; entre as de mesmo nível, as que vencem antes
   itens.sort(
     (a, b) =>
-      Number(b.nivel === 'alto') - Number(a.nivel === 'alto') || a.diasRestantes - b.diasRestantes || a.demandaId - b.demandaId,
+      Number(b.nivel === 'alto') - Number(a.nivel === 'alto') ||
+      a.diasRestantes - b.diasRestantes ||
+      a.demandaId - b.demandaId,
   );
 
   return {

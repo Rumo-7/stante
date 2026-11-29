@@ -112,7 +112,11 @@ importacaoRouter.post('/', receberCsv, async (req, res) => {
           await registrar(tx, nova.id, usuario.id, [
             {
               tipo: 'criada',
-              dados: { origem: 'planejada', importada: true, ...(dados.processoSei ? { processoSei: dados.processoSei } : {}) },
+              dados: {
+                origem: 'planejada',
+                importada: true,
+                ...(dados.processoSei ? { processoSei: dados.processoSei } : {}),
+              },
             },
           ]);
           if (nova.fiscalId) await notificarAtribuida(tx, nova, nova.fiscalId, usuario.id);
