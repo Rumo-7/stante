@@ -129,11 +129,15 @@ export function Demandas() {
 
   // O detalhe é buscado pelo id: funciona mesmo que a demanda esteja em outra página da lista
   const detalhe = useDemanda(idAberto);
-  useEffect(() => {
-    if (!detalhe.error) return;
-    setIdAberto(null);
-    setMensagemLote(`Não foi possível abrir a demanda: ${mensagemDeErro(detalhe.error)}`);
-  }, [detalhe.error]);
+  // Falhou ao buscar (ex.: sem acesso ou apagada): fecha o modal e explica na barra de mensagens
+  const [erroAnterior, setErroAnterior] = useState(detalhe.error);
+  if (detalhe.error !== erroAnterior) {
+    setErroAnterior(detalhe.error);
+    if (detalhe.error) {
+      setIdAberto(null);
+      setMensagemLote(`Não foi possível abrir a demanda: ${mensagemDeErro(detalhe.error)}`);
+    }
+  }
 
   // Mudou o filtro ou a página: a seleção anterior não vale mais.
   // Ajustada durante a renderização, sem efeito, para a tabela não aparecer um instante
