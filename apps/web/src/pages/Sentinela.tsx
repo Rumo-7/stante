@@ -9,7 +9,8 @@ import { ParecerPainel } from '../components/ParecerPainel';
 import { formatarData } from '../util/data';
 
 function CartaoDeRisco({ item, aoAbrir }: { item: ItemDoRadar; aoAbrir: () => void }) {
-  const prazoCurto = item.diasRestantes === 0 ? 'vence hoje' : `faltam ${item.diasRestantes} dia${item.diasRestantes === 1 ? '' : 's'}`;
+  const prazoCurto =
+    item.diasRestantes === 0 ? 'vence hoje' : `faltam ${item.diasRestantes} dia${item.diasRestantes === 1 ? '' : 's'}`;
 
   return (
     <article className={`risco-cartao risco-${item.nivel}`}>
@@ -72,16 +73,16 @@ function RadarPainel() {
           <summary>Como o Radar decide</summary>
           <ul>
             <li>
-              <strong>Ritmo do órgão (3 pontos):</strong> o prazo concedido é menor que o tempo típico (mediana do último
-              ano, com pelo menos 3 demandas concluídas). Se a demanda já está em andamento, vale 2 pontos.
+              <strong>Ritmo do órgão (3 pontos):</strong> o prazo concedido é menor que o tempo típico (mediana do
+              último ano, com pelo menos 3 demandas concluídas). Se a demanda já está em andamento, vale 2 pontos.
             </li>
             <li>
               <strong>Prazo apertado (1 ponto):</strong> a folga sobre o tempo típico é de até 2 dias. Passar do tempo
               típico ainda aberta soma mais 1.
             </li>
             <li>
-              <strong>Sem fiscal (1 ponto, ou 2 se faltam 7 dias ou menos).</strong> <strong>Fiscal sobrecarregado (1
-              ponto):</strong> bem acima da mediana da equipe.
+              <strong>Sem fiscal (1 ponto, ou 2 se faltam 7 dias ou menos).</strong>{' '}
+              <strong>Fiscal sobrecarregado (1 ponto):</strong> bem acima da mediana da equipe.
             </li>
             <li>
               <strong>Não iniciada (1 ponto):</strong> já passou mais da metade do prazo sem começar.
@@ -92,8 +93,8 @@ function RadarPainel() {
             </li>
           </ul>
           <p className="card-subtitle">
-            É uma estimativa baseada no histórico, não uma previsão exata. Quando faltam dados (órgão com poucas demandas
-            concluídas), o Radar usa o ritmo da unidade toda ou não opina.
+            É uma estimativa baseada no histórico, não uma previsão exata. Quando faltam dados (órgão com poucas
+            demandas concluídas), o Radar usa o ritmo da unidade toda ou não opina.
           </p>
         </details>
       </section>
@@ -110,7 +111,9 @@ function RadarPainel() {
         ))}
       </section>
 
-      {idAberto !== null && detalhe.data && <DetalheDemandaModal demanda={detalhe.data} onFechar={() => setIdAberto(null)} />}
+      {idAberto !== null && detalhe.data && (
+        <DetalheDemandaModal demanda={detalhe.data} onFechar={() => setIdAberto(null)} />
+      )}
     </>
   );
 }
@@ -140,10 +143,22 @@ export function Sentinela() {
 
       {ehGestor && (
         <div className="abas" role="tablist">
-          <button type="button" role="tab" aria-selected={aba === 'radar'} className={`aba ${aba === 'radar' ? 'ativa' : ''}`} onClick={() => irPara('radar')}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={aba === 'radar'}
+            className={`aba ${aba === 'radar' ? 'ativa' : ''}`}
+            onClick={() => irPara('radar')}
+          >
             Radar de prazos
           </button>
-          <button type="button" role="tab" aria-selected={aba === 'parecer'} className={`aba ${aba === 'parecer' ? 'ativa' : ''}`} onClick={() => irPara('parecer')}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={aba === 'parecer'}
+            className={`aba ${aba === 'parecer' ? 'ativa' : ''}`}
+            onClick={() => irPara('parecer')}
+          >
             Parecer de efetividade
           </button>
         </div>

@@ -155,9 +155,7 @@ export function Demandas() {
     setMensagemLote(null);
     setConcluindo(true);
     const ids = [...selecionadas];
-    const resultados = await Promise.allSettled(
-      ids.map((id) => api.patch(`/demandas/${id}`, { status: 'concluida' })),
-    );
+    const resultados = await Promise.allSettled(ids.map((id) => api.patch(`/demandas/${id}`, { status: 'concluida' })));
     setConcluindo(false);
 
     const falhas = resultados.filter((r) => r.status === 'rejected');
@@ -209,20 +207,32 @@ export function Demandas() {
         <div className="filtros-row">
           <div className="field-group">
             <label htmlFor="filtro-de">Prazo de</label>
-            <input type="date" id="filtro-de" value={filtros.de} onChange={(e) => definirFiltro('de', e.target.value)} />
+            <input
+              type="date"
+              id="filtro-de"
+              value={filtros.de}
+              onChange={(e) => definirFiltro('de', e.target.value)}
+            />
           </div>
           <div className="field-group">
             <label htmlFor="filtro-ate">Prazo até</label>
-            <input type="date" id="filtro-ate" value={filtros.ate} onChange={(e) => definirFiltro('ate', e.target.value)} />
+            <input
+              type="date"
+              id="filtro-ate"
+              value={filtros.ate}
+              onChange={(e) => definirFiltro('ate', e.target.value)}
+            />
           </div>
           <div className="field-group">
             <label htmlFor="filtro-status">Status</label>
             <select id="filtro-status" value={filtros.status} onChange={(e) => definirFiltro('status', e.target.value)}>
-              {FILTROS_DE_STATUS.filter((o) => usuario.perfil !== 'representante' || o.valor !== 'em_analise').map((opcao) => (
-                <option key={opcao.valor} value={opcao.valor}>
-                  {opcao.rotulo}
-                </option>
-              ))}
+              {FILTROS_DE_STATUS.filter((o) => usuario.perfil !== 'representante' || o.valor !== 'em_analise').map(
+                (opcao) => (
+                  <option key={opcao.valor} value={opcao.valor}>
+                    {opcao.rotulo}
+                  </option>
+                ),
+              )}
             </select>
           </div>
           <div className="field-group busca-group">
@@ -259,9 +269,7 @@ export function Demandas() {
       <section className="card">
         <div className="card-header">
           <h2>{usuario.perfil === 'gestor' ? 'Todas as Demandas' : 'Demandas'}</h2>
-          <span className="card-subtitle">
-            {demandas.data ? `${total} demanda(s) encontrada(s)` : ''}
-          </span>
+          <span className="card-subtitle">{demandas.data ? `${total} demanda(s) encontrada(s)` : ''}</span>
         </div>
 
         <table className={`demandas-table ${demandas.isPlaceholderData ? 'atualizando' : ''}`}>
@@ -360,7 +368,12 @@ export function Demandas() {
                   </option>
                 ))}
               </select>
-              <button type="button" className="btn-secondary" disabled={pagina <= 1} onClick={() => irParaPagina(pagina - 1)}>
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={pagina <= 1}
+                onClick={() => irParaPagina(pagina - 1)}
+              >
                 ← Anterior
               </button>
               <span>

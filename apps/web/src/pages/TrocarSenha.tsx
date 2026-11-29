@@ -71,9 +71,7 @@ export function TrocarSenha() {
 
           <h1>{obrigatoria ? 'Crie a sua senha' : 'Alterar senha'}</h1>
           {obrigatoria && (
-            <p className="form-intro">
-              Você entrou com uma senha provisória. Crie uma senha só sua para continuar.
-            </p>
+            <p className="form-intro">Você entrou com uma senha provisória. Crie uma senha só sua para continuar.</p>
           )}
 
           <div className="field-group">

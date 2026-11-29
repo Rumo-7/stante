@@ -174,9 +174,7 @@ export function DetalheDemandaModal({ demanda, onFechar }: { demanda: Demanda; o
         )}
       </div>
 
-      {demanda.validadaEm && (
-        <p className="modal-dica">Validada pelo gestor em {formatarData(demanda.validadaEm)}.</p>
-      )}
+      {demanda.validadaEm && <p className="modal-dica">Validada pelo gestor em {formatarData(demanda.validadaEm)}.</p>}
 
       {emAnalise && (
         <div className="bloco-validacao">
@@ -184,8 +182,8 @@ export function DetalheDemandaModal({ demanda, onFechar }: { demanda: Demanda; o
           {ehGestor ? (
             <>
               <p>
-                Aberta em campo por um inspetor. Confira os dados e os anexos; ao validar, a demanda passa a
-                valer como aberta. Se quiser, ajuste o fiscal e o prazo antes.
+                Aberta em campo por um inspetor. Confira os dados e os anexos; ao validar, a demanda passa a valer como
+                aberta. Se quiser, ajuste o fiscal e o prazo antes.
               </p>
               <div className="field-group">
                 <label htmlFor="fiscal">Fiscal responsável</label>
@@ -223,9 +221,7 @@ export function DetalheDemandaModal({ demanda, onFechar }: { demanda: Demanda; o
             </select>
           </div>
 
-          {!podeAlterarStatus && (
-            <p className="modal-dica">Só o gestor pode reabrir uma demanda concluída.</p>
-          )}
+          {!podeAlterarStatus && <p className="modal-dica">Só o gestor pode reabrir uma demanda concluída.</p>}
 
           {reabrindo && (
             <div className="field-group">

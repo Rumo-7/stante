@@ -40,7 +40,9 @@ export function calcularDestaques(orgaos: EstatisticasOrgao[], totalRecebidas: n
 
   const comPontualidade = orgaos.filter((o) => o.pontualidade !== null && basePontualidade(o) >= AMOSTRA_MINIMA);
   if (comPontualidade.length >= 2) {
-    const ordenados = [...comPontualidade].sort((a, b) => b.pontualidade! - a.pontualidade! || b.recebidas - a.recebidas);
+    const ordenados = [...comPontualidade].sort(
+      (a, b) => b.pontualidade! - a.pontualidade! || b.recebidas - a.recebidas,
+    );
     const melhor = ordenados[0]!;
     const pior = ordenados[ordenados.length - 1]!;
     destaques.push({

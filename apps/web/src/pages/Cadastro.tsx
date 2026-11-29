@@ -50,12 +50,28 @@ export function Cadastro() {
 
           <div className="field-group">
             <label htmlFor="nome">Nome completo</label>
-            <input type="text" id="nome" placeholder="Digite seu nome completo" autoComplete="name" value={campos.nome} onChange={alterar('nome')} required />
+            <input
+              type="text"
+              id="nome"
+              placeholder="Digite seu nome completo"
+              autoComplete="name"
+              value={campos.nome}
+              onChange={alterar('nome')}
+              required
+            />
           </div>
 
           <div className="field-group">
             <label htmlFor="email">Email</label>
-            <input type="email" id="email" placeholder="Digite seu email" autoComplete="email" value={campos.email} onChange={alterar('email')} required />
+            <input
+              type="email"
+              id="email"
+              placeholder="Digite seu email"
+              autoComplete="email"
+              value={campos.email}
+              onChange={alterar('email')}
+              required
+            />
           </div>
 
           <div className="field-group">
@@ -74,12 +90,28 @@ export function Cadastro() {
 
           <div className="field-group">
             <label htmlFor="senha">Senha</label>
-            <input type="password" id="senha" placeholder="Crie uma senha" autoComplete="new-password" value={campos.senha} onChange={alterar('senha')} required />
+            <input
+              type="password"
+              id="senha"
+              placeholder="Crie uma senha"
+              autoComplete="new-password"
+              value={campos.senha}
+              onChange={alterar('senha')}
+              required
+            />
           </div>
 
           <div className="field-group">
             <label htmlFor="confirmarSenha">Confirmar senha</label>
-            <input type="password" id="confirmarSenha" placeholder="Repita a senha" autoComplete="new-password" value={campos.confirmarSenha} onChange={alterar('confirmarSenha')} required />
+            <input
+              type="password"
+              id="confirmarSenha"
+              placeholder="Repita a senha"
+              autoComplete="new-password"
+              value={campos.confirmarSenha}
+              onChange={alterar('confirmarSenha')}
+              required
+            />
           </div>
 
           <p className={`form-message ${mensagem?.tipo ?? ''}`} role="alert">

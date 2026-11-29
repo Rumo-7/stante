@@ -35,9 +35,7 @@ export function SeletorFiscal({
             {item.sugerido ? ' · sugerido' : ''}
           </option>
         ))}
-        {atualForaDoRanking && (
-          <option value={fiscalAtual.id}>{fiscalAtual.nome} (atual)</option>
-        )}
+        {atualForaDoRanking && <option value={fiscalAtual.id}>{fiscalAtual.nome} (atual)</option>}
       </select>
 
       {sugestoes.error && <p className="sugestao-fiscal">Não foi possível calcular a sugestão.</p>}

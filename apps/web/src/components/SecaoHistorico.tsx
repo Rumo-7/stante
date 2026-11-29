@@ -23,9 +23,7 @@ export function SecaoHistorico({ demandaId }: { demandaId: number }) {
           <li key={evento.id}>
             <span className="historico-quando">{formatarInstante(evento.criadoEm)}</span>
             <span>
-              <span className={`historico-tipo historico-tipo-${evento.tipo}`}>
-                {rotuloTipoHistorico(evento.tipo)}
-              </span>
+              <span className={`historico-tipo historico-tipo-${evento.tipo}`}>{rotuloTipoHistorico(evento.tipo)}</span>
               {evento.descricao}
             </span>
             <span className="historico-autor">{evento.autor ?? 'Usuário removido'}</span>

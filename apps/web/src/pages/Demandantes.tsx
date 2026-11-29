@@ -143,8 +143,8 @@ export function Demandantes() {
           </div>
         </div>
         <p className="filtros-nota">
-          Considera as demandas <strong>recebidas no período</strong>, com a situação delas <strong>hoje</strong>. Demandas
-          em análise (abertas em campo, ainda não validadas) não entram.
+          Considera as demandas <strong>recebidas no período</strong>, com a situação delas <strong>hoje</strong>.
+          Demandas em análise (abertas em campo, ainda não validadas) não entram.
         </p>
       </section>
 
@@ -254,7 +254,10 @@ export function Demandantes() {
                       </td>
                       <td>{o.recebidas}</td>
                       <td>{o.concluidas}</td>
-                      <td className={pequena(o.recebidas) ? 'amostra-pequena' : ''} title={pequena(o.recebidas) ? AVISO_AMOSTRA : undefined}>
+                      <td
+                        className={pequena(o.recebidas) ? 'amostra-pequena' : ''}
+                        title={pequena(o.recebidas) ? AVISO_AMOSTRA : undefined}
+                      >
                         {formatarPorcentagem(o.taxaConclusao)}
                       </td>
                       <td
@@ -263,14 +266,21 @@ export function Demandantes() {
                       >
                         {formatarPorcentagem(o.pontualidade)}
                       </td>
-                      <td className={pequena(o.concluidas) ? 'amostra-pequena' : ''} title={pequena(o.concluidas) ? AVISO_AMOSTRA : undefined}>
+                      <td
+                        className={pequena(o.concluidas) ? 'amostra-pequena' : ''}
+                        title={pequena(o.concluidas) ? AVISO_AMOSTRA : undefined}
+                      >
                         {formatarDias(o.medianaDias)}
                       </td>
                       <td>{formatarDias(o.prazoConcedidoMedianoDias)}</td>
                       <td>{o.emAberto}</td>
                       <td className={o.vencidas > 0 ? 'texto-alerta' : ''}>{o.vencidas}</td>
                       <td>
-                        <button type="button" className="btn-ver" onClick={() => setEdicao({ id: o.id, nome: o.nome, tipo: o.tipo })}>
+                        <button
+                          type="button"
+                          className="btn-ver"
+                          onClick={() => setEdicao({ id: o.id, nome: o.nome, tipo: o.tipo })}
+                        >
                           Editar
                         </button>
                       </td>
@@ -283,9 +293,7 @@ export function Demandantes() {
         </>
       )}
 
-      {edicao && (
-        <ModalOrgao orgao={edicao === 'novo' ? undefined : edicao} onFechar={() => setEdicao(null)} />
-      )}
+      {edicao && <ModalOrgao orgao={edicao === 'novo' ? undefined : edicao} onFechar={() => setEdicao(null)} />}
     </main>
   );
 }
