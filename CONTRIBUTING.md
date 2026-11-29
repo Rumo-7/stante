@@ -231,12 +231,27 @@ docs: explica como diagnosticar deploy que não atualiza
 
 ## Padrões de código
 
-O projeto não tem linter nem formatador automático. Siga o estilo do código ao redor.
+### Formatação e lint
+
+A formatação fica com o [Prettier](https://prettier.io) e as regras de código com o [ESLint](https://eslint.org). O CI confere os dois em todo PR.
+
+```bash
+npm run format          # formata o projeto inteiro
+npm run format:check    # só confere, sem alterar (é o que o CI roda)
+npm run lint            # aponta problemas no código
+```
+
+- A configuração está em `.prettierrc.json` e `eslint.config.mjs`, na raiz. Não desligue regras no arquivo de configuração para fazer um PR passar: discuta com o time antes.
+- Quando uma regra acusa algo proposital, use `// eslint-disable-next-line nome-da-regra` na linha anterior, com um comentário explicando o motivo.
+- Variáveis e parâmetros que ficam sem uso de propósito começam com `_` (ex.: `_next`).
+- Markdown não passa pelo Prettier: o README e este guia têm HTML e tabelas alinhados à mão.
+- **No editor:** instale as extensões do ESLint e do Prettier e ative "formatar ao salvar". No VS Code, são `dbaeumer.vscode-eslint` e `esbenp.prettier-vscode`.
+- **`git blame`:** os commits que só formataram o código estão listados em `.git-blame-ignore-revs`. O GitHub já os ignora; para o `git blame` local fazer o mesmo, rode uma vez `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ### Geral
 
 - TypeScript em modo `strict`. Evite `any`.
-- Indentação de 2 espaços, aspas simples, ponto e vírgula e vírgula no final de listas com várias linhas.
+- Indentação de 2 espaços, aspas simples, ponto e vírgula e vírgula no final de listas com várias linhas (o Prettier cuida disso).
 - Nomes do domínio e comentários em português (`demanda`, `fiscal`, `exigirPerfil`).
 - Comentários explicam o **porquê** de uma decisão, não repetem o que o código faz.
 - Regras e schemas usados pela API e pela interface ficam em `packages/shared`, sem duplicação.
