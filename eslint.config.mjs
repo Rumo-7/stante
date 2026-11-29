@@ -15,6 +15,23 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
 
+  {
+    rules: {
+      // Convenção do projeto: o prefixo _ marca o que não é usado de propósito
+      // (ex.: o _next obrigatório do tratador de erros do Express)
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_',
+          destructuredArrayIgnorePattern: '^_',
+          ignoreRestSiblings: true,
+        },
+      ],
+    },
+  },
+
   // API, scripts e seeds rodam no Node
   {
     files: ['apps/api/**/*.ts', 'packages/shared/**/*.ts', '**/*.{js,mjs,cjs}'],
