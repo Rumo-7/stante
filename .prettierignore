@@ -1,0 +1,10 @@
+# Gerados ou de terceiros
+node_modules/
+dist/
+coverage/
+package-lock.json
+apps/api/uploads/
+apps/api/prisma/migrations/
+
+# Markdown tem HTML e tabelas alinhados à mão (README, CONTRIBUTING)
+*.md

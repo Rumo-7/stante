@@ -22,6 +22,11 @@
     "db:down": "docker compose down",
     "test": "npm run build:shared && npm run test --workspaces --if-present",
     "test:cobertura": "npm run build:shared && npm run test:cobertura --workspaces --if-present",
-    "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1"
   }
 }
