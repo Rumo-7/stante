@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { adicionarDias, DIAS_MAXIMOS_DO_PARECER, hojeNoFuso, periodoDoParecerSchema } from '@stante/shared';
@@ -41,11 +41,15 @@ export function ParecerPainel() {
   const [textoEditado, setTextoEditado] = useState('');
   const [editando, setEditando] = useState(false);
   const [copiado, setCopiado] = useState(false);
-  useEffect(() => {
+  // Trocou o parecer na tela: a edição recomeça do texto dele. Começa em undefined para
+  // valer também se já houver um parecer aberto na primeira renderização
+  const [abertoAnterior, setAbertoAnterior] = useState<Parecer | undefined>(undefined);
+  if (aberto !== abertoAnterior) {
+    setAbertoAnterior(aberto);
     setTextoEditado(aberto?.texto ?? '');
     setEditando(false);
     setCopiado(false);
-  }, [aberto]);
+  }
 
   const iaDisponivel = configuracao.data?.iaDisponivel ?? false;
   const semDemandas = fatos.data?.demandas.recebidas === 0;
