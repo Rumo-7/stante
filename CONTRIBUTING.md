@@ -326,6 +326,8 @@ Mesmo para um único arquivo, os testes da API exigem o `.env.test`.
 ### Antes de abrir o PR
 
 ```bash
+npm run format:check # confere a formatação (corrija com npm run format)
+npm run lint         # confere as regras do ESLint
 npm run typecheck    # verifica os tipos em todos os workspaces
 npm test             # roda os testes de todos os workspaces
 npm run build        # o mesmo build usado na produção
@@ -371,7 +373,7 @@ O problema que a mudança resolve.
 Passo a passo para quem for revisar, com o perfil usado.
 
 ## Verificação
-Resultado do typecheck, dos testes e do build. Prints, se a interface mudou.
+Resultado do lint, do typecheck, dos testes e do build. Prints, se a interface mudou.
 
 ## Banco de dados
 Há migração nova? O que ela faz? (apague se não houver)
@@ -383,7 +385,7 @@ Decisões tomadas e trechos que merecem atenção.
 ### Checklist
 
 - [ ] A base do PR é a `develop`
-- [ ] `npm run typecheck`, `npm test` e `npm run build` passam
+- [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` e `npm run build` passam
 - [ ] O comportamento novo ou corrigido tem testes
 - [ ] Os critérios de aceite da tarefa foram atendidos
 - [ ] A documentação foi atualizada, se necessário
