@@ -135,9 +135,15 @@ export function Demandas() {
     setMensagemLote(`Não foi possível abrir a demanda: ${mensagemDeErro(detalhe.error)}`);
   }, [detalhe.error]);
 
-  // Mudou o filtro ou a página: a seleção anterior não vale mais
+  // Mudou o filtro ou a página: a seleção anterior não vale mais.
+  // Ajustada durante a renderização, sem efeito, para a tabela não aparecer um instante
+  // com a seleção velha (https://react.dev/learn/you-might-not-need-an-effect)
   const chaveDaVisao = JSON.stringify({ filtros, pagina, limite });
-  useEffect(() => setSelecionadas(new Set()), [chaveDaVisao]);
+  const [visaoAnterior, setVisaoAnterior] = useState(chaveDaVisao);
+  if (visaoAnterior !== chaveDaVisao) {
+    setVisaoAnterior(chaveDaVisao);
+    setSelecionadas(new Set());
+  }
 
   const selecionaveis = lista.filter(podeSelecionar);
   const todasMarcadas = selecionaveis.length > 0 && selecionaveis.every((d) => selecionadas.has(d.id));
