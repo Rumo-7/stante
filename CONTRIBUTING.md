@@ -280,6 +280,14 @@ Instale a dependência no workspace que vai usá-la e inclua o `package-lock.jso
 npm install nome-do-pacote -w @stante/web
 ```
 
+Ferramentas usadas no projeto inteiro (ESLint, Prettier) ficam na raiz: `npm install -D nome-do-pacote`.
+
+#### Atualizações e vulnerabilidades
+
+- **Dependabot:** toda segunda-feira, ele abre PRs para a `develop` com as atualizações (`.github/dependabot.yml`). Pacotes que precisam subir juntos, como o CLI e o client do Prisma, vêm no mesmo PR. Revise como qualquer outro PR: o CI precisa passar, e atualizações major merecem ler o changelog. Se o repositório tiver os *security updates* do Dependabot ligados, esses PRs abrem contra a `main` (a branch padrão): troque a base para a `develop` antes do merge.
+- **Auditoria no CI:** o job `auditoria` roda o `npm audit` nas dependências de produção em todo PR e mostra a tabela de vulnerabilidades no resumo do job. Ele só falha com vulnerabilidade **crítica** e não é exigido pela proteção de branch.
+- **`npm audit fix`:** confira o diff do `package-lock.json` antes de commitar. Ele pode rebaixar pacotes para escapar de um aviso, e já tentou trocar o CLI do Prisma para uma versão diferente da do client. Prefira atualizar o pacote afetado (`npm update nome-do-pacote`).
+
 ## Banco de dados e migrações
 
 1. Altere o `apps/api/prisma/schema.prisma`.
