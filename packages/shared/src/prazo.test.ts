@@ -86,7 +86,9 @@ describe('inicioDoDia', () => {
 
   it('atravessa virada de mês e de ano', () => {
     expect(inicioDoDia('2027-01-01', 'America/Recife').toISOString()).toBe('2027-01-01T03:00:00.000Z');
-    expect(inicioDoDia(adicionarDias('2026-12-31', 1), 'America/Recife').toISOString()).toBe('2027-01-01T03:00:00.000Z');
+    expect(inicioDoDia(adicionarDias('2026-12-31', 1), 'America/Recife').toISOString()).toBe(
+      '2027-01-01T03:00:00.000Z',
+    );
   });
 });
 

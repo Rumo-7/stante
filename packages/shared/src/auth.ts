@@ -12,20 +12,13 @@ const email = z
 
 export const loginSchema = z.object({
   email,
-  senha: z
-    .string({ required_error: 'Preencha email e senha.' })
-    .min(1, 'Preencha email e senha.')
-    .max(200),
+  senha: z.string({ required_error: 'Preencha email e senha.' }).min(1, 'Preencha email e senha.').max(200),
 });
 
 // 72 bytes é o limite do bcrypt; acima disso a senha seria truncada em silêncio.
 export const cadastroSchema = z
   .object({
-    nome: z
-      .string({ required_error: 'Preencha todos os campos.' })
-      .trim()
-      .min(2, 'Informe o nome.')
-      .max(120),
+    nome: z.string({ required_error: 'Preencha todos os campos.' }).trim().min(2, 'Informe o nome.').max(120),
     email,
     senha: z
       .string({ required_error: 'Preencha todos os campos.' })
