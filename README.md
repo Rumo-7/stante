@@ -135,7 +135,7 @@ Entre com o e-mail e a senha do gestor definidos em `SEED_ADMIN_*`. Outras conta
 | Código | GitHub (`Rumo-7/stante`) | Origem do deploy contínuo (`autoDeploy` na `main`) |
 | Aplicação (API + front) | Render | Serviço web gratuito, configurado em [`render.yaml`](render.yaml) |
 | Banco de dados | Neon | PostgreSQL gerenciado, acessado pelo Prisma |
-| Anexos (PDF, DOC, DOCX) | Backblaze B2 | Bucket S3-compatível privado; o disco do Render é descartável |
+| Anexos (PDF, DOC, DOCX, PNG, JPG) | Backblaze B2 | Bucket S3-compatível privado; o disco do Render é descartável |
 
 ### Publicando para testes
 

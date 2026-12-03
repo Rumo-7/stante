@@ -198,12 +198,12 @@ export function NovaDemandaModal({ onFechar }: { onFechar: () => void }) {
           </div>
 
           <div className="field-group">
-            <label htmlFor="anexos">Anexos (PDF, DOC ou DOCX)</label>
+            <label htmlFor="anexos">Anexos (PDF, DOC, DOCX, PNG ou JPG)</label>
             <input
               type="file"
               id="anexos"
               multiple
-              accept=".pdf,.doc,.docx"
+              accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
               onChange={(e) => setArquivos(Array.from(e.target.files ?? []))}
             />
           </div>
