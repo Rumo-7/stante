@@ -8,6 +8,12 @@ describe('demanda criada', () => {
     expect(descrever('criada', { origem: 'planejada' })).toBe('Demanda criada');
   });
 
+  it('criada com processo SEI mostra o número do processo', () => {
+    expect(descrever('criada', { origem: 'planejada', processoSei: '25000.000001/2026-11' })).toBe(
+      'Demanda criada (processo SEI 25000.000001/2026-11)',
+    );
+  });
+
   it('aberta em campo avisa que aguarda validação', () => {
     expect(descrever('criada', { origem: 'campo' })).toBe(
       'Demanda aberta em campo (aguardando validação do gestor)',

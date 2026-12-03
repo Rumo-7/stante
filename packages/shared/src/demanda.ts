@@ -42,12 +42,39 @@ export function ehRetornoDeEtapa(de: string, para: string): boolean {
   return destino < origem;
 }
 
+/** Tamanho máximo do número de processo do SEI (folga para os formatos de órgãos diferentes). */
+export const TAMANHO_MAXIMO_PROCESSO_SEI = 60;
+
+const textoVazioParaUndefined = (valor: unknown) =>
+  typeof valor === 'string' && valor.trim() === '' ? undefined : valor;
+
+const processoSei = z.preprocess(
+  textoVazioParaUndefined,
+  z
+    .string({ invalid_type_error: 'Processo SEI inválido.' })
+    .trim()
+    .max(TAMANHO_MAXIMO_PROCESSO_SEI, `O processo SEI deve ter no máximo ${TAMANHO_MAXIMO_PROCESSO_SEI} caracteres.`)
+    .optional(),
+);
+
+const recebidaEm = z.preprocess(
+  vazioParaUndefined,
+  z
+    .string({ invalid_type_error: 'Data de recebimento inválida (use AAAA-MM-DD).' })
+    .refine(dataIsoValida, 'Data de recebimento inválida (use AAAA-MM-DD).')
+    .optional(),
+);
+
 export const criarDemandaSchema = z.object({
   demandanteId: idObrigatorio('Demandante inválido.'),
   assunto,
   fiscalId: idOpcional,
-  /** Opcional: sem prazo informado, o servidor aplica o prazo padrão a partir da entrada. */
+  /** Opcional: sem prazo informado, o servidor aplica o prazo padrão a partir do recebimento (ou da entrada). */
   prazo: z.preprocess(vazioParaUndefined, prazo.optional()),
+  /** Número do processo no SEI, quando a demanda chegou por lá. Único entre as demandas. */
+  processoSei,
+  /** Dia em que o órgão enviou a demanda; pode ser anterior ao cadastro no Stante. */
+  recebidaEm,
 });
 
 export const atualizarDemandaSchema = z

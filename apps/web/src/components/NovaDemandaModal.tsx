@@ -15,6 +15,8 @@ const camposIniciais = () => ({
   assunto: '',
   fiscalId: '',
   prazo: prazoPadrao(hojeNoFuso()),
+  processoSei: '',
+  recebidaEm: '',
 });
 
 /** Formulário de nova demanda, usado no dashboard e na tela de demandas. */
@@ -27,12 +29,28 @@ export function NovaDemandaModal({ onFechar }: { onFechar: () => void }) {
   const criarDemanda = useCriarDemanda();
 
   const [campos, setCampos] = useState(camposIniciais);
+  // Enquanto a pessoa não mexe no prazo, ele acompanha a data de recebimento
+  const [prazoEditado, setPrazoEditado] = useState(false);
   const [arquivos, setArquivos] = useState<File[]>([]);
   const [mensagem, setMensagem] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
   const alterar = (campo: keyof ReturnType<typeof camposIniciais>) => (e: { target: { value: string } }) =>
     setCampos((atual) => ({ ...atual, [campo]: e.target.value }));
+
+  const alterarPrazo = (e: { target: { value: string } }) => {
+    setPrazoEditado(true);
+    setCampos((atual) => ({ ...atual, prazo: e.target.value }));
+  };
+
+  const alterarRecebimento = (e: { target: { value: string } }) => {
+    const recebidaEm = e.target.value;
+    setCampos((atual) => ({
+      ...atual,
+      recebidaEm,
+      prazo: prazoEditado ? atual.prazo : prazoPadrao(recebidaEm || hojeNoFuso()),
+    }));
+  };
 
   async function aoEnviar(evento: FormEvent) {
     evento.preventDefault();
@@ -50,6 +68,8 @@ export function NovaDemandaModal({ onFechar }: { onFechar: () => void }) {
       assunto: campos.assunto,
       fiscalId: campos.fiscalId,
       prazo: campos.prazo,
+      processoSei: campos.processoSei,
+      recebidaEm: campos.recebidaEm,
     });
     if (!previa.success) {
       setMensagem(previa.error.issues[0]?.message ?? 'Dados inválidos.');
@@ -76,6 +96,8 @@ export function NovaDemandaModal({ onFechar }: { onFechar: () => void }) {
       formulario.append('assunto', campos.assunto.trim());
       if (ehGestor && campos.fiscalId) formulario.append('fiscalId', campos.fiscalId);
       formulario.append('prazo', campos.prazo);
+      if (campos.processoSei.trim()) formulario.append('processoSei', campos.processoSei.trim());
+      if (campos.recebidaEm) formulario.append('recebidaEm', campos.recebidaEm);
       arquivos.forEach((arquivo) => formulario.append('anexos', arquivo));
 
       await criarDemanda.mutateAsync(formulario);
@@ -145,10 +167,33 @@ export function NovaDemandaModal({ onFechar }: { onFechar: () => void }) {
           )}
 
           <div className="field-group">
+            <label htmlFor="processo-sei">Processo SEI (opcional)</label>
+            <input
+              type="text"
+              id="processo-sei"
+              placeholder="Ex: 25000.012345/2026-11"
+              value={campos.processoSei}
+              onChange={alterar('processoSei')}
+            />
+          </div>
+
+          <div className="field-group">
+            <label htmlFor="recebida-em">Data de recebimento (opcional)</label>
+            <input
+              type="date"
+              id="recebida-em"
+              value={campos.recebidaEm}
+              max={hojeNoFuso()}
+              onChange={alterarRecebimento}
+            />
+          </div>
+
+          <div className="field-group">
             <label htmlFor="prazo">Prazo</label>
-            <input type="date" id="prazo" value={campos.prazo} onChange={alterar('prazo')} required />
+            <input type="date" id="prazo" value={campos.prazo} onChange={alterarPrazo} required />
             <small className="campo-dica">
-              Calculado automaticamente: {DIAS_PRAZO_PADRAO} dias a partir de hoje. Ajuste se o órgão indicou outra data.
+              Calculado automaticamente: {DIAS_PRAZO_PADRAO} dias a partir {campos.recebidaEm ? 'do recebimento' : 'de hoje'}.
+              Ajuste se o órgão indicou outra data.
             </small>
           </div>
 

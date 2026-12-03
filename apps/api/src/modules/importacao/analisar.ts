@@ -2,13 +2,12 @@
 // Não acessa o banco: recebe órgãos, fiscais e processos já existentes no "contexto".
 // Assim as regras são testadas sem Postgres, e a rota só cuida de buscar dados e gravar.
 
-import { dataIsoValida, prazoPadrao } from '@stante/shared';
+import { dataIsoValida, prazoPadrao, TAMANHO_MAXIMO_PROCESSO_SEI } from '@stante/shared';
 import { ErroHttp } from '../../http/erros';
 import { linhaVazia } from './csv';
 
 export const MAXIMO_LINHAS = 1000;
 const TAMANHO_MAXIMO_ASSUNTO = 500;
-const TAMANHO_MAXIMO_PROCESSO = 60;
 
 // ---------------------------------------------------------------- textos
 
@@ -312,8 +311,8 @@ export function analisarPlanilha(linhas: string[][], contexto: ContextoImportaca
     const processoSei = valor('processoSei') || null;
     if (processoSei) {
       const primeiraVez = processosVistos.get(processoSei);
-      if (processoSei.length > TAMANHO_MAXIMO_PROCESSO) {
-        erros.push(`Processo SEI com mais de ${TAMANHO_MAXIMO_PROCESSO} caracteres.`);
+      if (processoSei.length > TAMANHO_MAXIMO_PROCESSO_SEI) {
+        erros.push(`Processo SEI com mais de ${TAMANHO_MAXIMO_PROCESSO_SEI} caracteres.`);
       } else if (primeiraVez !== undefined) {
         erros.push(`Processo ${processoSei} repetido na planilha (já aparece na linha ${primeiraVez}).`);
       } else if (contexto.processosExistentes.has(processoSei)) {
