@@ -78,7 +78,7 @@ Obrigatórios para trabalhar no código:
 - **Docker** com Docker Compose, para o PostgreSQL de desenvolvimento e testes. Se preferir, use um PostgreSQL 16 ou 17 instalado na máquina
 - Acesso ao Space "RUMO 7" no ClickUp
 
-Opcional: uma chave da Groq, apenas para o parecer com IA.
+Opcional: uma chave da Groq, para o parecer com IA e para a leitura de prints do SEI na nova demanda.
 
 ### Passo a passo
 
@@ -120,7 +120,7 @@ npm run dev:web    # aplicação em http://localhost:5173
 - **Porta 5433 ocupada:** suba o banco com outra porta na variável `STANTE_DB_PORTA` e troque a porta também na `DATABASE_URL` do `.env` e do `.env.test`.
 - **Parar o banco:** `npm run db:down`. Os dados continuam salvos.
 - **Dados de demonstração (opcional):** defina `SEED_DEMO_SENHA` e rode `npm run db:seed:demo -w @stante/api`.
-- **Sentinela (parecer com IA, opcional):** configure `GROQ_API_KEY` no `.env`, conforme as instruções do `.env.example`. Sem a chave, o restante do sistema funciona normalmente.
+- **IA (opcional):** configure `GROQ_API_KEY` no `.env`, conforme as instruções do `.env.example`. Ela é usada pela Sentinela (parecer) e pela leitura de documentos do SEI na nova demanda (prints usam o modelo de `GROQ_MODEL_VISAO`). Sem a chave, o restante do sistema funciona normalmente, e a leitura do SEI aceita PDF e texto, lidos só pelas regras fixas.
 
 ### Problemas comuns
 
