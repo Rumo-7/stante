@@ -24,6 +24,15 @@ export function normalizar(texto: string): string {
 
 const limpar = (valor: string | undefined) => (valor ?? '').replace(/\s+/g, ' ').trim();
 
+/**
+ * Assunto com a referência do documento antes: "[Ofício 12/2026] Fiscalização na empresa X".
+ * O mesmo formato vale para a planilha e para a leitura de documentos do SEI.
+ */
+export function comReferencia(tipoDocumento: string | null, numeroDocumento: string | null, assunto: string): string {
+  const referencia = [tipoDocumento, numeroDocumento].filter(Boolean).join(' ');
+  return referencia ? `[${referencia}] ${assunto}`.trimEnd() : assunto;
+}
+
 // ---------------------------------------------------------------- colunas
 
 export type Campo =
@@ -339,10 +348,8 @@ export function analisarPlanilha(linhas: string[][], contexto: ContextoImportaca
 
     // Assunto: o texto da planilha, com a referência do documento antes e as observações depois
     const textoAssunto = valor('assunto');
-    const referencia = [valor('tipoDocumento'), valor('numeroDocumento')].filter(Boolean).join(' ');
     const observacoes = valor('observacoes');
-    let assunto = textoAssunto;
-    if (referencia) assunto = `[${referencia}] ${assunto}`;
+    let assunto = comReferencia(valor('tipoDocumento'), valor('numeroDocumento'), textoAssunto);
     if (observacoes) assunto = `${assunto} — Obs.: ${observacoes}`;
     if (!textoAssunto) {
       erros.push('Assunto vazio.');
