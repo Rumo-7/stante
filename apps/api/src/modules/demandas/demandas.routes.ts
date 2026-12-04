@@ -56,7 +56,10 @@ const prazoIso = (demanda: { prazo: Date }) => demanda.prazo.toISOString().slice
 async function garantirProcessoNovo(processoSei: string) {
   const existente = await prisma.demanda.findUnique({ where: { processoSei }, select: { id: true } });
   if (existente) {
-    throw new ErroHttp(409, `Já existe uma demanda com o processo SEI ${processoSei} (${numeroDemanda(existente.id)}).`);
+    throw new ErroHttp(
+      409,
+      `Já existe uma demanda com o processo SEI ${processoSei} (${numeroDemanda(existente.id)}).`,
+    );
   }
 }
 
@@ -164,7 +167,10 @@ demandasRouter.post('/', exigirPerfil('gestor', 'inspetor'), receberAnexos, asyn
   const eventos: EventoHistorico[] = [
     {
       tipo: 'criada',
-      dados: { origem: dadosCriacao.origem ?? 'planejada', ...(dados.processoSei ? { processoSei: dados.processoSei } : {}) },
+      dados: {
+        origem: dadosCriacao.origem ?? 'planejada',
+        ...(dados.processoSei ? { processoSei: dados.processoSei } : {}),
+      },
     },
     ...arquivos.map((arquivo) => ({ tipo: 'anexo_adicionado' as const, dados: { nome: arquivo.nomeOriginal } })),
   ];

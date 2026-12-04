@@ -15,8 +15,7 @@ const limpar = (valor: string) => valor.replace(/\s+/g, ' ').trim();
 // ---------------------------------------------------------------- processo
 
 // Rotulado: "Processo nº 25000.012345/2026-11", "Processo SEI 6012345.000123/2026-07", "NUP: ..."
-const PROCESSO_ROTULADO =
-  /(?:processo(?:\s+sei)?|nup)\s*(?:n(?:[º°o.]|úmero|umero)*)?\s*[:.]?\s*(\d[\d.\-/]{6,}\d)/i;
+const PROCESSO_ROTULADO = /(?:processo(?:\s+sei)?|nup)\s*(?:n(?:[º°o.]|úmero|umero)*)?\s*[:.]?\s*(\d[\d.\-/]{6,}\d)/i;
 // Sem rótulo, só o formato do NUP federal (5 + 6 + ano + dígito verificador), que é inconfundível
 const NUP = /\b\d{5}\.\d{6}\/\d{4}-\d{2}\b/;
 

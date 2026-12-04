@@ -35,7 +35,11 @@ describe('criarDemandaSchema: dados do SEI', () => {
   const base = { demandanteId: '1', assunto: 'Ofício do MPT' };
 
   it('aceita processo SEI e data de recebimento, sem espaços nas pontas', () => {
-    const dados = criarDemandaSchema.parse({ ...base, processoSei: ' 25000.012345/2026-11 ', recebidaEm: '2026-11-03' });
+    const dados = criarDemandaSchema.parse({
+      ...base,
+      processoSei: ' 25000.012345/2026-11 ',
+      recebidaEm: '2026-11-03',
+    });
     expect(dados).toMatchObject({ processoSei: '25000.012345/2026-11', recebidaEm: '2026-11-03' });
   });
 
@@ -50,7 +54,10 @@ describe('criarDemandaSchema: dados do SEI', () => {
     expect(data.success).toBe(false);
     expect(data.error?.issues[0]?.message).toBe('Data de recebimento inválida (use AAAA-MM-DD).');
 
-    const processo = criarDemandaSchema.safeParse({ ...base, processoSei: '1'.repeat(TAMANHO_MAXIMO_PROCESSO_SEI + 1) });
+    const processo = criarDemandaSchema.safeParse({
+      ...base,
+      processoSei: '1'.repeat(TAMANHO_MAXIMO_PROCESSO_SEI + 1),
+    });
     expect(processo.success).toBe(false);
   });
 });

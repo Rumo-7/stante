@@ -72,7 +72,9 @@ describe('encontrarPrazo', () => {
   });
 
   it('uma data limite explícita vale mais que a quantidade de dias', () => {
-    expect(encontrarPrazo('responder no prazo de 10 dias, até 20/11/2026', '2026-11-04')).toEqual({ prazo: '2026-11-20' });
+    expect(encontrarPrazo('responder no prazo de 10 dias, até 20/11/2026', '2026-11-04')).toEqual({
+      prazo: '2026-11-20',
+    });
     expect(encontrarPrazo('até o dia 5 de dezembro de 2026', '2026-11-04')).toEqual({ prazo: '2026-12-05' });
   });
 
@@ -92,7 +94,10 @@ describe('adicionarDiasUteis', () => {
 describe('encontrarTipoENumero', () => {
   it('lê o tipo com a grafia padrão e o número completo', () => {
     expect(encontrarTipoENumero(OFICIO)).toEqual({ tipo: 'Ofício', numero: '123/2026-PRT6/GAB' });
-    expect(encontrarTipoENumero('MEMORANDO CIRCULAR N. 7/2026.')).toEqual({ tipo: 'Memorando Circular', numero: '7/2026' });
+    expect(encontrarTipoENumero('MEMORANDO CIRCULAR N. 7/2026.')).toEqual({
+      tipo: 'Memorando Circular',
+      numero: '7/2026',
+    });
     expect(encontrarTipoENumero('Requisicao numero 45/2026')).toEqual({ tipo: 'Requisição', numero: '45/2026' });
   });
 
