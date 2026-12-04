@@ -6,3 +6,4 @@ export * from './demanda';
 export * from './referencia';
 export * from './usuarios';
 export * from './relatorio';
+export * from './sei';

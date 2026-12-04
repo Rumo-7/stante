@@ -29,6 +29,8 @@ export const esquemaEnv = z
       }),
     // Os modelos gratuitos mudam com frequência: confira a lista atual em console.groq.com
     GROQ_MODEL: z.string().min(1).default('openai/gpt-oss-120b'),
+    // Modelo que lê imagens, usado para ler o print de um documento do SEI (UH6)
+    GROQ_MODEL_VISAO: z.string().min(1).default('qwen/qwen3.6-27b'),
     // Nome da unidade que assina os pareceres
     UNIDADE_NOME: z.string().min(1).default('VISAT/CEREST Recife'),
   })

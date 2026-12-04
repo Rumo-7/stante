@@ -15,8 +15,9 @@ import { importacaoRouter } from './modules/importacao/importacao.routes';
 import { notificacoesRouter } from './modules/notificacoes/notificacoes.routes';
 import { radarRouter } from './modules/radar/radar.routes';
 import { referenciaRouter } from './modules/referencia/referencia.routes';
-import { criarGeradorPadrao, type GeradorDeTexto } from './modules/relatorios/gerador';
+import { criarGeradorPadrao, criarGeradorVisaoPadrao, type GeradorDeTexto } from './modules/relatorios/gerador';
 import { criarRelatoriosRouter } from './modules/relatorios/relatorios.routes';
+import { criarSeiRouter } from './modules/sei/sei.routes';
 import { usuariosRouter } from './modules/usuarios/usuarios.routes';
 
 // apps/api/src ou apps/api/dist -> apps/web/dist (o front compilado)
@@ -30,9 +31,15 @@ interface OpcoesApp {
   pastaWeb?: string;
   /** Gerador de texto por IA. Omitido: usa o configurado no ambiente. null: desligado. Nos testes entra um falso. */
   gerador?: GeradorDeTexto | null;
+  /** Modelo que lê imagens (prints do SEI). Mesmas regras do gerador. */
+  geradorVisao?: GeradorDeTexto | null;
 }
 
-export function createApp({ pastaWeb = PASTA_WEB_PADRAO, gerador = criarGeradorPadrao() }: OpcoesApp = {}) {
+export function createApp({
+  pastaWeb = PASTA_WEB_PADRAO,
+  gerador = criarGeradorPadrao(),
+  geradorVisao = criarGeradorVisaoPadrao(),
+}: OpcoesApp = {}) {
   const app = express();
 
   app.disable('x-powered-by');
@@ -76,8 +83,9 @@ export function createApp({ pastaWeb = PASTA_WEB_PADRAO, gerador = criarGeradorP
   app.use('/api', authRouter);
   // Depois das rotas de conta (login, /me, trocar senha) e antes de todo o resto
   app.use('/api', exigirSenhaDefinitiva);
-  // Antes de /api/demandas, para "importacao" não ser lido como o id de uma demanda
+  // Antes de /api/demandas, para "importacao" e "sei" não serem lidos como o id de uma demanda
   app.use('/api/demandas/importacao', importacaoRouter);
+  app.use('/api/demandas/sei', criarSeiRouter({ gerador, geradorVisao }));
   app.use('/api/demandas', demandasRouter);
   app.use('/api/dashboard', dashboardRouter);
   app.use('/api/usuarios', usuariosRouter);

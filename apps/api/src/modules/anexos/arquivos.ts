@@ -6,7 +6,7 @@ import { armazenamento } from '../../storage';
 export const TAMANHO_MAXIMO = 10 * 1024 * 1024;
 export const MAXIMO_ARQUIVOS = 10;
 
-const MSG_TIPO = 'Tipo de arquivo não permitido. Envie apenas PDF, DOC ou DOCX.';
+const MSG_TIPO = 'Tipo de arquivo não permitido. Envie apenas PDF, DOC, DOCX, PNG ou JPG.';
 
 export interface ArquivoValidado {
   nomeOriginal: string;
@@ -40,6 +40,13 @@ function detectarTipo(conteudo: Buffer): TipoDetectado | null {
       mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       extensao: '.docx',
     };
+  }
+  // Imagens: o print de um documento do SEI lido no cadastro (UH6) fica anexado à demanda
+  if (conteudo.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex'))) {
+    return { mimeType: 'image/png', extensao: '.png' };
+  }
+  if (conteudo.subarray(0, 3).equals(Buffer.from('ffd8ff', 'hex'))) {
+    return { mimeType: 'image/jpeg', extensao: '.jpg' };
   }
   return null;
 }
