@@ -126,12 +126,21 @@ export function Dashboard() {
           </div>
           <div className="field-group">
             <label htmlFor="dash-ate">até</label>
-            <input type="date" id="dash-ate" value={filtros.ate} onChange={(e) => definirFiltro('ate', e.target.value)} />
+            <input
+              type="date"
+              id="dash-ate"
+              value={filtros.ate}
+              onChange={(e) => definirFiltro('ate', e.target.value)}
+            />
           </div>
           {ehGestor && (
             <div className="field-group">
               <label htmlFor="dash-fiscal">Fiscal</label>
-              <select id="dash-fiscal" value={filtros.fiscalId} onChange={(e) => definirFiltro('fiscalId', e.target.value)}>
+              <select
+                id="dash-fiscal"
+                value={filtros.fiscalId}
+                onChange={(e) => definirFiltro('fiscalId', e.target.value)}
+              >
                 <option value="">Todos</option>
                 {fiscais.data?.map((fiscal) => (
                   <option key={fiscal.id} value={fiscal.id}>
@@ -158,14 +167,19 @@ export function Dashboard() {
               </select>
             </div>
           )}
-          <button type="button" className="btn-secondary" disabled={!temFiltro} onClick={() => setParametros({}, { replace: true })}>
+          <button
+            type="button"
+            className="btn-secondary"
+            disabled={!temFiltro}
+            onClick={() => setParametros({}, { replace: true })}
+          >
             Limpar filtros
           </button>
         </div>
         {temFiltro && (
           <p className="filtros-nota">
-            Indicadores e listas mostram só as demandas filtradas. A tendência mensal considera sempre os últimos
-            meses, sem o período.
+            Indicadores e listas mostram só as demandas filtradas. A tendência mensal considera sempre os últimos meses,
+            sem o período.
           </p>
         )}
       </section>

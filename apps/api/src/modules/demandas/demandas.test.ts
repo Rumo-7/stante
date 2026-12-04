@@ -56,12 +56,15 @@ describe('POST /api/demandas', () => {
     const demandante = await criarDemandante();
     const fiscal = await criarFiscal();
 
-    const res = await request(app).post('/api/demandas').set('Cookie', cookie).send({
-      demandanteId: String(demandante.id),
-      fiscalId: String(fiscal.id),
-      assunto: 'Denúncia',
-      prazo: em(10),
-    });
+    const res = await request(app)
+      .post('/api/demandas')
+      .set('Cookie', cookie)
+      .send({
+        demandanteId: String(demandante.id),
+        fiscalId: String(fiscal.id),
+        assunto: 'Denúncia',
+        prazo: em(10),
+      });
     expect(res.status).toBe(201);
     expect(res.body.fiscalId).toBe(fiscal.id);
   });
@@ -72,12 +75,15 @@ describe('POST /api/demandas', () => {
     const outroFiscal = await criarFiscal('Outro Fiscal');
     const demandante = await criarDemandante();
 
-    const res = await request(app).post('/api/demandas').set('Cookie', cookie).send({
-      demandanteId: demandante.id,
-      assunto: 'Acidente grave em obra',
-      prazo: em(2),
-      fiscalId: outroFiscal.id,
-    });
+    const res = await request(app)
+      .post('/api/demandas')
+      .set('Cookie', cookie)
+      .send({
+        demandanteId: demandante.id,
+        assunto: 'Acidente grave em obra',
+        prazo: em(2),
+        fiscalId: outroFiscal.id,
+      });
 
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({ status: 'em_analise', origem: 'campo', fiscalId: meuFiscal.id });
@@ -170,11 +176,98 @@ describe('POST /api/demandas', () => {
     expect(res.body.prazo).toBe(em(DIAS_PRAZO_PADRAO));
   });
 
+  it('grava o processo SEI e a data de recebimento; o prazo padrão conta a partir do recebimento', async () => {
+    const { user, cookie } = await criarUsuarioComSessao('gestor');
+    const demandante = await criarDemandante();
+
+    const res = await request(app)
+      .post('/api/demandas')
+      .set('Cookie', cookie)
+      .field('demandanteId', String(demandante.id))
+      .field('assunto', '[Ofício 12/2026] Fiscalização na Empresa Fictícia')
+      .field('processoSei', '25000.000123/2026-11')
+      .field('recebidaEm', em(-10))
+      .field('prazo', '');
+
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({
+      processoSei: '25000.000123/2026-11',
+      recebidaEm: em(-10),
+      prazo: adicionarDias(em(-10), DIAS_PRAZO_PADRAO),
+    });
+
+    const historico = await prisma.historicoDemanda.findMany({ where: { demandaId: res.body.id, tipo: 'criada' } });
+    expect(historico[0]).toMatchObject({
+      autorId: user.id,
+      dados: { origem: 'planejada', processoSei: '25000.000123/2026-11' },
+    });
+  });
+
+  it('não deixa cadastrar duas demandas com o mesmo processo SEI', async () => {
+    const { cookie } = await criarUsuarioComSessao('gestor');
+    const demandante = await criarDemandante();
+    const existente = await criarDemanda({
+      demandanteId: demandante.id,
+      assunto: 'Já cadastrada',
+      prazo: data(em(10)),
+      processoSei: '25000.000999/2026-11',
+    });
+
+    const res = await request(app)
+      .post('/api/demandas')
+      .set('Cookie', cookie)
+      .send({ demandanteId: demandante.id, assunto: 'Repetida', processoSei: '25000.000999/2026-11' });
+
+    expect(res.status).toBe(409);
+    expect(res.body.erro).toBe(
+      `Já existe uma demanda com o processo SEI 25000.000999/2026-11 (DEM-${String(existente.id).padStart(4, '0')}).`,
+    );
+    expect(await prisma.demanda.count()).toBe(1);
+  });
+
+  it('inspetor também pode informar o processo SEI ao abrir a demanda em campo', async () => {
+    const { user, cookie } = await criarUsuarioComSessao('inspetor');
+    await criarFiscal('Fiscal do Inspetor', user.id);
+    const demandante = await criarDemandante();
+
+    const res = await request(app)
+      .post('/api/demandas')
+      .set('Cookie', cookie)
+      .send({ demandanteId: demandante.id, assunto: 'Campo com SEI', processoSei: '25000.000555/2026-11' });
+
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({ status: 'em_analise', processoSei: '25000.000555/2026-11', recebidaEm: null });
+  });
+
+  it.each([
+    ['recebimento no futuro', { recebidaEm: 1 }, 'A data de recebimento não pode estar no futuro.'],
+    [
+      'prazo antes do recebimento',
+      { recebidaEm: -5, prazo: -6 },
+      'O prazo não pode ser anterior à data de recebimento.',
+    ],
+  ])('rejeita demanda com %s', async (_nome, deslocamentos, mensagem) => {
+    const { cookie } = await criarUsuarioComSessao('gestor');
+    const demandante = await criarDemandante();
+    const corpo: Record<string, unknown> = { demandanteId: demandante.id, assunto: 'Datas' };
+    if ('recebidaEm' in deslocamentos) corpo.recebidaEm = em(deslocamentos.recebidaEm);
+    if ('prazo' in deslocamentos) corpo.prazo = em(deslocamentos.prazo as number);
+
+    const res = await request(app).post('/api/demandas').set('Cookie', cookie).send(corpo);
+    expect(res.status).toBe(400);
+    expect(res.body.erro).toBe(mensagem);
+  });
+
   it.each([
     ['sem assunto', { assunto: '  ' }, 'Preencha demandante, assunto e prazo.'],
     ['prazo inexistente', { prazo: '2026-02-30' }, 'Informe um prazo válido (AAAA-MM-DD).'],
     ['prazo em outro formato', { prazo: '03/10/2026' }, 'Informe um prazo válido (AAAA-MM-DD).'],
     ['demandante em texto não numérico', { demandanteId: 'abc' }, 'Demandante inválido.'],
+    [
+      'data de recebimento em outro formato',
+      { recebidaEm: '03/10/2026' },
+      'Data de recebimento inválida (use AAAA-MM-DD).',
+    ],
   ])('rejeita demanda %s', async (_nome, alteracao, mensagem) => {
     const { cookie } = await criarUsuarioComSessao('gestor');
     const demandante = await criarDemandante();
@@ -260,7 +353,11 @@ describe('GET /api/demandas — filtros em SQL (ponto 5 da revisão)', () => {
 
   const listar = async (cookie: string, query: Record<string, string> = {}) => {
     const res = await request(app).get('/api/demandas').query(query).set('Cookie', cookie);
-    return { status: res.status, corpo: res.body, assuntos: (res.body as { assunto: string }[]).map?.((d) => d.assunto) };
+    return {
+      status: res.status,
+      corpo: res.body,
+      assuntos: (res.body as { assunto: string }[]).map?.((d) => d.assunto),
+    };
   };
 
   it('ordena por prazo', async () => {
@@ -329,7 +426,10 @@ describe('GET /api/demandas — filtros em SQL (ponto 5 da revisão)', () => {
     const { cookie } = await criarUsuarioComSessao('gestor');
     const demandante = await criarDemandante();
     await criarDemanda({
-      demandanteId: demandante.id, assunto: 'x', prazo: data(em(-3)), status: 'em_andamento',
+      demandanteId: demandante.id,
+      assunto: 'x',
+      prazo: data(em(-3)),
+      status: 'em_andamento',
     });
 
     const res = await request(app).get('/api/demandas').set('Cookie', cookie).expect(200);
@@ -385,7 +485,12 @@ describe('PATCH /api/demandas/:id', () => {
     const { cookie } = await criarUsuarioComSessao('gestor');
     const demandante = await criarDemandante();
     const fiscal = await criarFiscal();
-    const demanda = await criarDemanda({ demandanteId: demandante.id, fiscalId: fiscal.id, assunto: 'x', prazo: data(em(30)) });
+    const demanda = await criarDemanda({
+      demandanteId: demandante.id,
+      fiscalId: fiscal.id,
+      assunto: 'x',
+      prazo: data(em(30)),
+    });
 
     const res = await request(app).patch(`/api/demandas/${demanda.id}`).set('Cookie', cookie).send({ fiscalId: '' });
     expect(res.status).toBe(200);
@@ -397,16 +502,28 @@ describe('PATCH /api/demandas/:id', () => {
     const demandante = await criarDemandante();
     const demanda = await criarDemanda({ demandanteId: demandante.id, assunto: 'x', prazo: data(em(30)) });
 
-    await request(app).patch(`/api/demandas/${demanda.id}`).set('Cookie', cookie).send({ status: 'concluida' }).expect(200);
+    await request(app)
+      .patch(`/api/demandas/${demanda.id}`)
+      .set('Cookie', cookie)
+      .send({ status: 'concluida' })
+      .expect(200);
     const concluida = await prisma.demanda.findUniqueOrThrow({ where: { id: demanda.id } });
     expect(concluida.concluidaEm).not.toBeNull();
 
     // editar outro campo não mexe na data de conclusão
-    await request(app).patch(`/api/demandas/${demanda.id}`).set('Cookie', cookie).send({ assunto: 'novo assunto' }).expect(200);
+    await request(app)
+      .patch(`/api/demandas/${demanda.id}`)
+      .set('Cookie', cookie)
+      .send({ assunto: 'novo assunto' })
+      .expect(200);
     const aposEditar = await prisma.demanda.findUniqueOrThrow({ where: { id: demanda.id } });
     expect(aposEditar.concluidaEm).toEqual(concluida.concluidaEm);
 
-    await request(app).patch(`/api/demandas/${demanda.id}`).set('Cookie', cookie).send({ status: 'aberta', motivo: 'Faltou anexar o laudo' }).expect(200);
+    await request(app)
+      .patch(`/api/demandas/${demanda.id}`)
+      .set('Cookie', cookie)
+      .send({ status: 'aberta', motivo: 'Faltou anexar o laudo' })
+      .expect(200);
     const reaberta = await prisma.demanda.findUniqueOrThrow({ where: { id: demanda.id } });
     expect(reaberta.concluidaEm).toBeNull();
   });
@@ -430,8 +547,14 @@ describe('PATCH /api/demandas/:id', () => {
     const { user, cookie } = await criarUsuarioComSessao('inspetor');
     const meuFiscal = await criarFiscal('Meu', user.id);
     const demandante = await criarDemandante();
-    const demanda = await criarDemanda({ demandanteId: demandante.id, fiscalId: meuFiscal.id, assunto: 'x', prazo: data(em(30)) });
-    const patch = (corpo: object) => request(app).patch(`/api/demandas/${demanda.id}`).set('Cookie', cookie).send(corpo);
+    const demanda = await criarDemanda({
+      demandanteId: demandante.id,
+      fiscalId: meuFiscal.id,
+      assunto: 'x',
+      prazo: data(em(30)),
+    });
+    const patch = (corpo: object) =>
+      request(app).patch(`/api/demandas/${demanda.id}`).set('Cookie', cookie).send(corpo);
 
     expect((await patch({ status: 'em_andamento' })).status).toBe(200);
     expect((await patch({ fiscalId: null })).status).toBe(403);
@@ -444,9 +567,17 @@ describe('PATCH /api/demandas/:id', () => {
     await criarFiscal('Meu', user.id);
     const outro = await criarFiscal('Outro');
     const demandante = await criarDemandante();
-    const alheia = await criarDemanda({ demandanteId: demandante.id, fiscalId: outro.id, assunto: 'x', prazo: data(em(30)) });
+    const alheia = await criarDemanda({
+      demandanteId: demandante.id,
+      fiscalId: outro.id,
+      assunto: 'x',
+      prazo: data(em(30)),
+    });
 
-    const res = await request(app).patch(`/api/demandas/${alheia.id}`).set('Cookie', cookie).send({ status: 'concluida' });
+    const res = await request(app)
+      .patch(`/api/demandas/${alheia.id}`)
+      .set('Cookie', cookie)
+      .send({ status: 'concluida' });
     expect(res.status).toBe(404);
     expect((await prisma.demanda.findUniqueOrThrow({ where: { id: alheia.id } })).status).toBe('aberta');
   });
@@ -457,12 +588,23 @@ describe('PATCH /api/demandas/:id', () => {
     const gestor = await criarUsuarioComSessao('gestor');
     const demandante = await criarDemandante();
     const demanda = await criarDemanda({
-      demandanteId: demandante.id, fiscalId: meuFiscal.id, assunto: 'x', prazo: data(em(30)), status: 'em_analise', origem: 'campo',
+      demandanteId: demandante.id,
+      fiscalId: meuFiscal.id,
+      assunto: 'x',
+      prazo: data(em(30)),
+      status: 'em_analise',
+      origem: 'campo',
     });
 
-    const doInspetor = await request(app).patch(`/api/demandas/${demanda.id}`).set('Cookie', inspetor.cookie).send({ status: 'concluida' });
+    const doInspetor = await request(app)
+      .patch(`/api/demandas/${demanda.id}`)
+      .set('Cookie', inspetor.cookie)
+      .send({ status: 'concluida' });
     expect(doInspetor.status).toBe(403);
-    const doGestor = await request(app).patch(`/api/demandas/${demanda.id}`).set('Cookie', gestor.cookie).send({ status: 'concluida' });
+    const doGestor = await request(app)
+      .patch(`/api/demandas/${demanda.id}`)
+      .set('Cookie', gestor.cookie)
+      .send({ status: 'concluida' });
     expect(doGestor.status).toBe(409);
   });
 
@@ -470,7 +612,10 @@ describe('PATCH /api/demandas/:id', () => {
     const demandante = await criarDemandante();
     const { cookie } = await criarUsuarioComSessao('representante', { demandanteId: demandante.id });
     const demanda = await criarDemanda({ demandanteId: demandante.id, assunto: 'x', prazo: data(em(30)) });
-    const res = await request(app).patch(`/api/demandas/${demanda.id}`).set('Cookie', cookie).send({ status: 'concluida' });
+    const res = await request(app)
+      .patch(`/api/demandas/${demanda.id}`)
+      .set('Cookie', cookie)
+      .send({ status: 'concluida' });
     expect(res.status).toBe(403);
   });
 });
@@ -481,8 +626,13 @@ describe('POST /api/demandas/:id/validar', () => {
     const fiscal = await criarFiscal('Do campo', inspetor.user.id);
     const demandante = await criarDemandante();
     const demanda = await criarDemanda({
-      demandanteId: demandante.id, fiscalId: fiscal.id, assunto: 'Denúncia', prazo: data(em(3)),
-      status: 'em_analise', origem: 'campo', criadaPorId: inspetor.user.id,
+      demandanteId: demandante.id,
+      fiscalId: fiscal.id,
+      assunto: 'Denúncia',
+      prazo: data(em(3)),
+      status: 'em_analise',
+      origem: 'campo',
+      criadaPorId: inspetor.user.id,
     });
     return { inspetor, fiscal, demanda };
   }
@@ -552,7 +702,10 @@ describe('fiscais e demandantes', () => {
       { id: fiscal.id, nome: 'Fiscal Carga', especialidade: null, usuarioId: null, demandas_ativas: 2 },
     ]);
 
-    const criado = await request(app).post('/api/fiscais').set('Cookie', gestor.cookie).send({ nome: ' Novo ', especialidade: '' });
+    const criado = await request(app)
+      .post('/api/fiscais')
+      .set('Cookie', gestor.cookie)
+      .send({ nome: ' Novo ', especialidade: '' });
     expect(criado.status).toBe(201);
     expect(criado.body).toMatchObject({ nome: 'Novo', especialidade: null, demandas_ativas: 0 });
 
@@ -568,7 +721,9 @@ describe('fiscais e demandantes', () => {
     const representante = await criarUsuarioComSessao('representante', { demandanteId: demandante.id });
 
     const res = await request(app).get('/api/demandantes').set('Cookie', inspetor.cookie).expect(200);
-    expect(res.body).toEqual([{ id: demandante.id, nome: 'Órgão Lista', tipo: 'saude', tipoRotulo: 'Serviços de saúde' }]);
+    expect(res.body).toEqual([
+      { id: demandante.id, nome: 'Órgão Lista', tipo: 'saude', tipoRotulo: 'Serviços de saúde' },
+    ]);
     await request(app).get('/api/demandantes').set('Cookie', gestor.cookie).expect(200);
     await request(app).get('/api/demandantes').set('Cookie', representante.cookie).expect(403);
   });
@@ -602,7 +757,11 @@ describe('GET /api/demandas — filtros de órgão e de data de cadastro', () =>
 
   const assuntos = async (cookie: string, consulta: Record<string, string>) => {
     const res = await request(app).get('/api/demandas').query(consulta).set('Cookie', cookie);
-    return { status: res.status, erro: res.body.erro, assuntos: (res.body as { assunto: string }[]).map?.((d) => d.assunto).sort() };
+    return {
+      status: res.status,
+      erro: res.body.erro,
+      assuntos: (res.body as { assunto: string }[]).map?.((d) => d.assunto).sort(),
+    };
   };
 
   it('filtra por órgão', async () => {
@@ -641,7 +800,11 @@ describe('GET /api/demandas — paginação', () => {
     const gestor = await criarUsuarioComSessao('gestor');
     const demandante = await criarDemandante();
     for (let i = 1; i <= 25; i += 1) {
-      await criarDemanda({ demandanteId: demandante.id, assunto: `demanda ${String(i).padStart(2, '0')}`, prazo: data(em(30)) });
+      await criarDemanda({
+        demandanteId: demandante.id,
+        assunto: `demanda ${String(i).padStart(2, '0')}`,
+        prazo: data(em(30)),
+      });
     }
     return { gestor, demandante };
   }
@@ -693,7 +856,13 @@ describe('GET /api/demandas — paginação', () => {
   it('o total segue o filtro, e não só a página', async () => {
     const { gestor, demandante } = await vinteECinco();
     for (let i = 0; i < 3; i += 1) {
-      await criarDemanda({ demandanteId: demandante.id, assunto: 'concluída', prazo: data(em(30)), status: 'concluida', concluidaEm: new Date() });
+      await criarDemanda({
+        demandanteId: demandante.id,
+        assunto: 'concluída',
+        prazo: data(em(30)),
+        status: 'concluida',
+        concluidaEm: new Date(),
+      });
     }
 
     const res = await pagina(gestor.cookie, { status: 'concluida', pagina: '1', limite: '2' }).expect(200);
@@ -723,8 +892,12 @@ describe('GET /api/demandas — paginação', () => {
 
   it('paginando as mais recentes, a página 2 continua de onde a 1 parou', async () => {
     const { gestor } = await vinteECinco();
-    const primeira = idsDe((await pagina(gestor.cookie, { ordenar: 'recentes', pagina: '1', limite: '10' }).expect(200)).body);
-    const segunda = idsDe((await pagina(gestor.cookie, { ordenar: 'recentes', pagina: '2', limite: '10' }).expect(200)).body);
+    const primeira = idsDe(
+      (await pagina(gestor.cookie, { ordenar: 'recentes', pagina: '1', limite: '10' }).expect(200)).body,
+    );
+    const segunda = idsDe(
+      (await pagina(gestor.cookie, { ordenar: 'recentes', pagina: '2', limite: '10' }).expect(200)).body,
+    );
 
     expect(Math.min(...primeira)).toBeGreaterThan(Math.max(...segunda));
   });
@@ -738,8 +911,7 @@ describe('GET /api/demandas — paginação', () => {
 });
 
 describe('GET /api/demandas/:id', () => {
-  const buscar = (cookie: string, id: number | string) =>
-    request(app).get(`/api/demandas/${id}`).set('Cookie', cookie);
+  const buscar = (cookie: string, id: number | string) => request(app).get(`/api/demandas/${id}`).set('Cookie', cookie);
 
   it('exige login', async () => {
     await request(app).get('/api/demandas/1').expect(401);

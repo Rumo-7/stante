@@ -113,10 +113,15 @@ export function Demandas() {
 
   // Vindo de um aviso do sino (/demandas?abrir=ID): abre a demanda e limpa o parâmetro da URL
   const abrirParametro = parametros.get('abrir');
+  const [abrirAnterior, setAbrirAnterior] = useState<string | null>(null);
+  if (abrirParametro !== abrirAnterior) {
+    setAbrirAnterior(abrirParametro);
+    const id = Number(abrirParametro);
+    if (abrirParametro && Number.isInteger(id) && id > 0) setIdAberto(id);
+  }
+  // Mexer na URL é navegação (um sistema externo ao React): isso continua num efeito
   useEffect(() => {
     if (!abrirParametro) return;
-    const id = Number(abrirParametro);
-    if (Number.isInteger(id) && id > 0) setIdAberto(id);
     setParametros(
       (atuais) => {
         const novos = new URLSearchParams(atuais);
@@ -129,15 +134,25 @@ export function Demandas() {
 
   // O detalhe é buscado pelo id: funciona mesmo que a demanda esteja em outra página da lista
   const detalhe = useDemanda(idAberto);
-  useEffect(() => {
-    if (!detalhe.error) return;
-    setIdAberto(null);
-    setMensagemLote(`Não foi possível abrir a demanda: ${mensagemDeErro(detalhe.error)}`);
-  }, [detalhe.error]);
+  // Falhou ao buscar (ex.: sem acesso ou apagada): fecha o modal e explica na barra de mensagens
+  const [erroAnterior, setErroAnterior] = useState(detalhe.error);
+  if (detalhe.error !== erroAnterior) {
+    setErroAnterior(detalhe.error);
+    if (detalhe.error) {
+      setIdAberto(null);
+      setMensagemLote(`Não foi possível abrir a demanda: ${mensagemDeErro(detalhe.error)}`);
+    }
+  }
 
-  // Mudou o filtro ou a página: a seleção anterior não vale mais
+  // Mudou o filtro ou a página: a seleção anterior não vale mais.
+  // Ajustada durante a renderização, sem efeito, para a tabela não aparecer um instante
+  // com a seleção velha (https://react.dev/learn/you-might-not-need-an-effect)
   const chaveDaVisao = JSON.stringify({ filtros, pagina, limite });
-  useEffect(() => setSelecionadas(new Set()), [chaveDaVisao]);
+  const [visaoAnterior, setVisaoAnterior] = useState(chaveDaVisao);
+  if (visaoAnterior !== chaveDaVisao) {
+    setVisaoAnterior(chaveDaVisao);
+    setSelecionadas(new Set());
+  }
 
   const selecionaveis = lista.filter(podeSelecionar);
   const todasMarcadas = selecionaveis.length > 0 && selecionaveis.every((d) => selecionadas.has(d.id));
@@ -155,9 +170,7 @@ export function Demandas() {
     setMensagemLote(null);
     setConcluindo(true);
     const ids = [...selecionadas];
-    const resultados = await Promise.allSettled(
-      ids.map((id) => api.patch(`/demandas/${id}`, { status: 'concluida' })),
-    );
+    const resultados = await Promise.allSettled(ids.map((id) => api.patch(`/demandas/${id}`, { status: 'concluida' })));
     setConcluindo(false);
 
     const falhas = resultados.filter((r) => r.status === 'rejected');
@@ -209,20 +222,32 @@ export function Demandas() {
         <div className="filtros-row">
           <div className="field-group">
             <label htmlFor="filtro-de">Prazo de</label>
-            <input type="date" id="filtro-de" value={filtros.de} onChange={(e) => definirFiltro('de', e.target.value)} />
+            <input
+              type="date"
+              id="filtro-de"
+              value={filtros.de}
+              onChange={(e) => definirFiltro('de', e.target.value)}
+            />
           </div>
           <div className="field-group">
             <label htmlFor="filtro-ate">Prazo até</label>
-            <input type="date" id="filtro-ate" value={filtros.ate} onChange={(e) => definirFiltro('ate', e.target.value)} />
+            <input
+              type="date"
+              id="filtro-ate"
+              value={filtros.ate}
+              onChange={(e) => definirFiltro('ate', e.target.value)}
+            />
           </div>
           <div className="field-group">
             <label htmlFor="filtro-status">Status</label>
             <select id="filtro-status" value={filtros.status} onChange={(e) => definirFiltro('status', e.target.value)}>
-              {FILTROS_DE_STATUS.filter((o) => usuario.perfil !== 'representante' || o.valor !== 'em_analise').map((opcao) => (
-                <option key={opcao.valor} value={opcao.valor}>
-                  {opcao.rotulo}
-                </option>
-              ))}
+              {FILTROS_DE_STATUS.filter((o) => usuario.perfil !== 'representante' || o.valor !== 'em_analise').map(
+                (opcao) => (
+                  <option key={opcao.valor} value={opcao.valor}>
+                    {opcao.rotulo}
+                  </option>
+                ),
+              )}
             </select>
           </div>
           <div className="field-group busca-group">
@@ -259,9 +284,7 @@ export function Demandas() {
       <section className="card">
         <div className="card-header">
           <h2>{usuario.perfil === 'gestor' ? 'Todas as Demandas' : 'Demandas'}</h2>
-          <span className="card-subtitle">
-            {demandas.data ? `${total} demanda(s) encontrada(s)` : ''}
-          </span>
+          <span className="card-subtitle">{demandas.data ? `${total} demanda(s) encontrada(s)` : ''}</span>
         </div>
 
         <table className={`demandas-table ${demandas.isPlaceholderData ? 'atualizando' : ''}`}>
@@ -360,7 +383,12 @@ export function Demandas() {
                   </option>
                 ))}
               </select>
-              <button type="button" className="btn-secondary" disabled={pagina <= 1} onClick={() => irParaPagina(pagina - 1)}>
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={pagina <= 1}
+                onClick={() => irParaPagina(pagina - 1)}
+              >
                 ← Anterior
               </button>
               <span>

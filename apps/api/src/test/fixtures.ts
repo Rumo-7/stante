@@ -16,10 +16,7 @@ export async function limparBanco() {
 let contador = 0;
 
 /** Cria um usuário ativo e já devolve o cookie de uma sessão válida (sem passar pelo bcrypt). */
-export async function criarUsuarioComSessao(
-  perfil: Perfil,
-  extras: Partial<Prisma.UserUncheckedCreateInput> = {},
-) {
+export async function criarUsuarioComSessao(perfil: Perfil, extras: Partial<Prisma.UserUncheckedCreateInput> = {}) {
   contador += 1;
   const user = await prisma.user.create({
     data: {
@@ -39,11 +36,9 @@ export const criarDemandante = (nome?: string, tipo: TipoDemandante = 'outro') =
   // Demandante.nome é único: sem nome explícito, gera um diferente a cada chamada
   prisma.demandante.create({ data: { nome: nome ?? `Órgão Teste ${++contador}`, tipo } });
 
-export const criarFiscal = (nome = 'Fiscal Teste', userId?: number) =>
-  prisma.fiscal.create({ data: { nome, userId } });
+export const criarFiscal = (nome = 'Fiscal Teste', userId?: number) => prisma.fiscal.create({ data: { nome, userId } });
 
-export const criarDemanda = (dados: Prisma.DemandaUncheckedCreateInput) =>
-  prisma.demanda.create({ data: dados });
+export const criarDemanda = (dados: Prisma.DemandaUncheckedCreateInput) => prisma.demanda.create({ data: dados });
 
 /** "AAAA-MM-DD" -> Date, como o Prisma espera para colunas DATE. */
 export const data = (iso: string) => new Date(`${iso}T00:00:00.000Z`);

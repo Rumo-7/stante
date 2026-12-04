@@ -35,7 +35,9 @@ afterAll(() => prisma.$disconnect());
 
 describe('POST /api/cadastro', () => {
   it('cria a conta como pendente, ignorando qualquer pedido de acesso imediato', async () => {
-    const res = await request(app).post('/api/cadastro').send({ ...CADASTRO, perfil: 'gestor' });
+    const res = await request(app)
+      .post('/api/cadastro')
+      .send({ ...CADASTRO, perfil: 'gestor' });
     expect(res.status).toBe(201);
 
     const user = await prisma.user.findUniqueOrThrow({ where: { email: CADASTRO.email } });
@@ -44,7 +46,9 @@ describe('POST /api/cadastro', () => {
   });
 
   it('normaliza o e-mail para minúsculas', async () => {
-    await request(app).post('/api/cadastro').send({ ...CADASTRO, email: '  Maria@Exemplo.COM ' });
+    await request(app)
+      .post('/api/cadastro')
+      .send({ ...CADASTRO, email: '  Maria@Exemplo.COM ' });
     expect(await prisma.user.findUnique({ where: { email: 'maria@exemplo.com' } })).not.toBeNull();
   });
 
@@ -54,7 +58,9 @@ describe('POST /api/cadastro', () => {
     ['perfil inválido', { perfil: 'admin' }, 'Perfil inválido.'],
     ['e-mail inválido', { email: 'nao-e-email' }, 'Informe um e-mail válido.'],
   ])('rejeita %s', async (_nome, alteracao, mensagem) => {
-    const res = await request(app).post('/api/cadastro').send({ ...CADASTRO, ...alteracao });
+    const res = await request(app)
+      .post('/api/cadastro')
+      .send({ ...CADASTRO, ...alteracao });
     expect(res.status).toBe(400);
     expect(res.body.erro).toBe(mensagem);
   });
@@ -90,7 +96,9 @@ describe('POST /api/login', () => {
   it('dá a mesma resposta para senha errada e e-mail inexistente', async () => {
     await criarUsuario('ativo');
     const errada = await request(app).post('/api/login').send({ email: 'ana@exemplo.com', senha: 'errada-errada' });
-    const inexistente = await request(app).post('/api/login').send({ email: 'ninguem@exemplo.com', senha: 'senha-segura-123' });
+    const inexistente = await request(app)
+      .post('/api/login')
+      .send({ email: 'ninguem@exemplo.com', senha: 'senha-segura-123' });
     expect(errada.status).toBe(401);
     expect(inexistente.status).toBe(401);
     expect(errada.body).toEqual(inexistente.body);
@@ -98,15 +106,21 @@ describe('POST /api/login', () => {
 
   it('bloqueia conta pendente e conta bloqueada, só depois de confirmar a senha', async () => {
     await criarUsuario('pendente');
-    const pendente = await request(app).post('/api/login').send({ email: 'ana@exemplo.com', senha: 'senha-segura-123' });
+    const pendente = await request(app)
+      .post('/api/login')
+      .send({ email: 'ana@exemplo.com', senha: 'senha-segura-123' });
     expect(pendente.status).toBe(403);
     expect(pendente.headers['set-cookie']).toBeUndefined();
 
-    const senhaErrada = await request(app).post('/api/login').send({ email: 'ana@exemplo.com', senha: 'errada-errada' });
+    const senhaErrada = await request(app)
+      .post('/api/login')
+      .send({ email: 'ana@exemplo.com', senha: 'errada-errada' });
     expect(senhaErrada.status).toBe(401);
 
     await prisma.user.updateMany({ data: { status: 'bloqueado' } });
-    const bloqueada = await request(app).post('/api/login').send({ email: 'ana@exemplo.com', senha: 'senha-segura-123' });
+    const bloqueada = await request(app)
+      .post('/api/login')
+      .send({ email: 'ana@exemplo.com', senha: 'senha-segura-123' });
     expect(bloqueada.status).toBe(403);
   });
 });

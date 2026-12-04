@@ -43,9 +43,7 @@ describe('POST /api/demandas/:id/novo-ciclo', () => {
   it('gestor abre um novo ciclo de uma demanda concluída', async () => {
     const { gestor, demandante, fiscal, original } = await casoEncerrado();
 
-    const res = await novoCiclo(gestor.cookie, original.id, { motivo: 'Nova denúncia sobre o mesmo caso' }).expect(
-      201,
-    );
+    const res = await novoCiclo(gestor.cookie, original.id, { motivo: 'Nova denúncia sobre o mesmo caso' }).expect(201);
 
     expect(res.body).toMatchObject({
       demandaOrigemId: original.id,
@@ -162,8 +160,8 @@ describe('histórico, raiz e notificação do novo ciclo', () => {
 
   it('um ciclo aberto a partir de outro ciclo aponta para a raiz', async () => {
     const { gestor, original } = await casoEncerrado();
-    const primeiro = (await novoCiclo(gestor.cookie, original.id, { motivo: 'Primeira reincidência' }).expect(201))
-      .body.id as number;
+    const primeiro = (await novoCiclo(gestor.cookie, original.id, { motivo: 'Primeira reincidência' }).expect(201)).body
+      .id as number;
     await prisma.demanda.update({ where: { id: primeiro }, data: { status: 'concluida', concluidaEm: new Date() } });
 
     const segundo = await novoCiclo(gestor.cookie, primeiro, { motivo: 'Segunda reincidência' }).expect(201);
@@ -196,8 +194,7 @@ describe('histórico, raiz e notificação do novo ciclo', () => {
 });
 
 describe('GET /api/demandas/:id/ciclos', () => {
-  const ciclos = (cookie: string, id: number) =>
-    request(app).get(`/api/demandas/${id}/ciclos`).set('Cookie', cookie);
+  const ciclos = (cookie: string, id: number) => request(app).get(`/api/demandas/${id}/ciclos`).set('Cookie', cookie);
 
   /** Raiz concluída com dois ciclos: o primeiro herda o fiscal, o segundo vai para outro fiscal. */
   async function casoComCiclos() {
@@ -206,9 +203,10 @@ describe('GET /api/demandas/:id/ciclos', () => {
     const primeiro = (await novoCiclo(caso.gestor.cookie, caso.original.id, { motivo: 'Reincidência 1' }).expect(201))
       .body.id as number;
     const segundo = (
-      await novoCiclo(caso.gestor.cookie, caso.original.id, { motivo: 'Reincidência 2', fiscalId: outroFiscal.id }).expect(
-        201,
-      )
+      await novoCiclo(caso.gestor.cookie, caso.original.id, {
+        motivo: 'Reincidência 2',
+        fiscalId: outroFiscal.id,
+      }).expect(201)
     ).body.id as number;
     return { ...caso, outroFiscal, primeiro, segundo };
   }

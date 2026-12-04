@@ -23,9 +23,11 @@ const alterar = (cookie: string, id: number, corpo: object) =>
   request(app).patch(`/api/demandas/${id}`).set('Cookie', cookie).send(corpo);
 
 const descricoes = async (cookie: string, id: number) =>
-  ((await request(app).get(`/api/demandas/${id}/historico`).set('Cookie', cookie).expect(200)).body as {
-    descricao: string;
-  }[]).map((e) => e.descricao);
+  (
+    (await request(app).get(`/api/demandas/${id}/historico`).set('Cookie', cookie).expect(200)).body as {
+      descricao: string;
+    }[]
+  ).map((e) => e.descricao);
 
 async function demandaDoGestor(extras: Partial<Prisma.DemandaUncheckedCreateInput> = {}) {
   const gestor = await criarUsuarioComSessao('gestor');
@@ -98,9 +100,7 @@ describe('retorno com justificativa, avanço e reabertura', () => {
       justificativa: 'Justificativa indevida em avanço',
     }).expect(200);
 
-    expect(await descricoes(gestor.cookie, demanda.id)).toEqual([
-      'Status alterado de Aberta para Em andamento',
-    ]);
+    expect(await descricoes(gestor.cookie, demanda.id)).toEqual(['Status alterado de Aberta para Em andamento']);
   });
 
   it('reabertura a partir de concluída continua exigindo motivo e só gestor, sem pedir justificativa', async () => {

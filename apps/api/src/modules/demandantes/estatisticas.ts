@@ -5,7 +5,6 @@ import { env } from '../../env';
 import { DIA_MS } from '../../utils/tempo';
 import { filtroPeriodoDeCadastro } from '../demandas/filtros';
 
-
 export interface OrgaoBase {
   id: number;
   nome: string;

@@ -78,7 +78,7 @@ Obrigatórios para trabalhar no código:
 - **Docker** com Docker Compose, para o PostgreSQL de desenvolvimento e testes. Se preferir, use um PostgreSQL 16 ou 17 instalado na máquina
 - Acesso ao Space "RUMO 7" no ClickUp
 
-Opcional: uma chave da Groq, apenas para o parecer com IA.
+Opcional: uma chave da Groq, para o parecer com IA e para a leitura de prints do SEI na nova demanda.
 
 ### Passo a passo
 
@@ -120,7 +120,7 @@ npm run dev:web    # aplicação em http://localhost:5173
 - **Porta 5433 ocupada:** suba o banco com outra porta na variável `STANTE_DB_PORTA` e troque a porta também na `DATABASE_URL` do `.env` e do `.env.test`.
 - **Parar o banco:** `npm run db:down`. Os dados continuam salvos.
 - **Dados de demonstração (opcional):** defina `SEED_DEMO_SENHA` e rode `npm run db:seed:demo -w @stante/api`.
-- **Sentinela (parecer com IA, opcional):** configure `GROQ_API_KEY` no `.env`, conforme as instruções do `.env.example`. Sem a chave, o restante do sistema funciona normalmente.
+- **IA (opcional):** configure `GROQ_API_KEY` no `.env`, conforme as instruções do `.env.example`. Ela é usada pela Sentinela (parecer) e pela leitura de documentos do SEI na nova demanda (prints usam o modelo de `GROQ_MODEL_VISAO`). Sem a chave, o restante do sistema funciona normalmente, e a leitura do SEI aceita PDF e texto, lidos só pelas regras fixas.
 
 ### Problemas comuns
 
@@ -231,12 +231,27 @@ docs: explica como diagnosticar deploy que não atualiza
 
 ## Padrões de código
 
-O projeto não tem linter nem formatador automático. Siga o estilo do código ao redor.
+### Formatação e lint
+
+A formatação fica com o [Prettier](https://prettier.io) e as regras de código com o [ESLint](https://eslint.org). O CI confere os dois em todo PR.
+
+```bash
+npm run format          # formata o projeto inteiro
+npm run format:check    # só confere, sem alterar (é o que o CI roda)
+npm run lint            # aponta problemas no código
+```
+
+- A configuração está em `.prettierrc.json` e `eslint.config.mjs`, na raiz. Não desligue regras no arquivo de configuração para fazer um PR passar: discuta com o time antes.
+- Quando uma regra acusa algo proposital, use `// eslint-disable-next-line nome-da-regra` na linha anterior, com um comentário explicando o motivo.
+- Variáveis e parâmetros que ficam sem uso de propósito começam com `_` (ex.: `_next`).
+- Markdown não passa pelo Prettier: o README e este guia têm HTML e tabelas alinhados à mão.
+- **No editor:** instale as extensões do ESLint e do Prettier e ative "formatar ao salvar". No VS Code, são `dbaeumer.vscode-eslint` e `esbenp.prettier-vscode`.
+- **`git blame`:** os commits que só formataram o código estão listados em `.git-blame-ignore-revs`. O GitHub já os ignora; para o `git blame` local fazer o mesmo, rode uma vez `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ### Geral
 
 - TypeScript em modo `strict`. Evite `any`.
-- Indentação de 2 espaços, aspas simples, ponto e vírgula e vírgula no final de listas com várias linhas.
+- Indentação de 2 espaços, aspas simples, ponto e vírgula e vírgula no final de listas com várias linhas (o Prettier cuida disso).
 - Nomes do domínio e comentários em português (`demanda`, `fiscal`, `exigirPerfil`).
 - Comentários explicam o **porquê** de uma decisão, não repetem o que o código faz.
 - Regras e schemas usados pela API e pela interface ficam em `packages/shared`, sem duplicação.
@@ -264,6 +279,14 @@ Instale a dependência no workspace que vai usá-la e inclua o `package-lock.jso
 ```bash
 npm install nome-do-pacote -w @stante/web
 ```
+
+Ferramentas usadas no projeto inteiro (ESLint, Prettier) ficam na raiz: `npm install -D nome-do-pacote`.
+
+#### Atualizações e vulnerabilidades
+
+- **Dependabot:** toda segunda-feira, ele abre PRs para a `develop` com as atualizações (`.github/dependabot.yml`). Pacotes que precisam subir juntos, como o CLI e o client do Prisma, vêm no mesmo PR. Revise como qualquer outro PR: o CI precisa passar, e atualizações major merecem ler o changelog. Se o repositório tiver os *security updates* do Dependabot ligados, esses PRs abrem contra a `main` (a branch padrão): troque a base para a `develop` antes do merge.
+- **Auditoria no CI:** o job `auditoria` roda o `npm audit` nas dependências de produção em todo PR e mostra a tabela de vulnerabilidades no resumo do job. Ele só falha com vulnerabilidade **crítica** e não é exigido pela proteção de branch.
+- **`npm audit fix`:** confira o diff do `package-lock.json` antes de commitar. Ele pode rebaixar pacotes para escapar de um aviso, e já tentou trocar o CLI do Prisma para uma versão diferente da do client. Prefira atualizar o pacote afetado (`npm update nome-do-pacote`).
 
 ## Banco de dados e migrações
 
@@ -311,6 +334,8 @@ Mesmo para um único arquivo, os testes da API exigem o `.env.test`.
 ### Antes de abrir o PR
 
 ```bash
+npm run format:check # confere a formatação (corrija com npm run format)
+npm run lint         # confere as regras do ESLint
 npm run typecheck    # verifica os tipos em todos os workspaces
 npm test             # roda os testes de todos os workspaces
 npm run build        # o mesmo build usado na produção
@@ -356,7 +381,7 @@ O problema que a mudança resolve.
 Passo a passo para quem for revisar, com o perfil usado.
 
 ## Verificação
-Resultado do typecheck, dos testes e do build. Prints, se a interface mudou.
+Resultado do lint, do typecheck, dos testes e do build. Prints, se a interface mudou.
 
 ## Banco de dados
 Há migração nova? O que ela faz? (apague se não houver)
@@ -368,7 +393,7 @@ Decisões tomadas e trechos que merecem atenção.
 ### Checklist
 
 - [ ] A base do PR é a `develop`
-- [ ] `npm run typecheck`, `npm test` e `npm run build` passam
+- [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` e `npm run build` passam
 - [ ] O comportamento novo ou corrigido tem testes
 - [ ] Os critérios de aceite da tarefa foram atendidos
 - [ ] A documentação foi atualizada, se necessário

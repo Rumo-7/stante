@@ -137,9 +137,7 @@ anexosRouter.delete('/anexos/:id', exigirPerfil('gestor', 'inspetor'), async (re
 
   await prisma.$transaction(async (tx) => {
     await tx.anexo.delete({ where: { id } });
-    await registrar(tx, anexo.demandaId, usuario.id, [
-      { tipo: 'anexo_removido', dados: { nome: anexo.nomeOriginal } },
-    ]);
+    await registrar(tx, anexo.demandaId, usuario.id, [{ tipo: 'anexo_removido', dados: { nome: anexo.nomeOriginal } }]);
   });
   await armazenamento.remover(anexo.chaveArquivo).catch((erro) => console.error(erro));
   res.json({ mensagem: 'Anexo removido.' });

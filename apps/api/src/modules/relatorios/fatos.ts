@@ -78,7 +78,7 @@ function mesesDoPeriodo(de: string, ate: string): { chave: string; rotulo: strin
   const [anoInicial, mesInicial] = de.split('-').map(Number) as [number, number];
   const [anoFinal, mesFinal] = ate.split('-').map(Number) as [number, number];
   const meses: { chave: string; rotulo: string }[] = [];
-  for (let ano = anoInicial, mes = mesInicial; ano < anoFinal || (ano === anoFinal && mes <= mesFinal); ) {
+  for (let ano = anoInicial, mes = mesInicial; ano < anoFinal || (ano === anoFinal && mes <= mesFinal);) {
     meses.push({ chave: `${ano}-${String(mes).padStart(2, '0')}`, rotulo: `${NOMES_MESES[mes - 1]}/${ano}` });
     mes += 1;
     if (mes > 12) {
@@ -95,7 +95,9 @@ export async function montarFatos(
 ): Promise<FatosParecer> {
   const fuso = env.TZ_NEGOCIO;
   // Demandas em análise ainda não são trabalho formal da unidade e ficam de fora
-  const cohort = { AND: [{ status: { not: 'em_analise' as const } }, ...filtroPeriodoDeCadastro(periodo.de, periodo.ate)] };
+  const cohort = {
+    AND: [{ status: { not: 'em_analise' as const } }, ...filtroPeriodoDeCadastro(periodo.de, periodo.ate)],
+  };
 
   const [orgaos, demandas, reaberturas, concluidasNoPeriodo, fiscaisAtivos] = await Promise.all([
     prisma.demandante.findMany({ select: { id: true, nome: true, tipo: true } }),
@@ -128,7 +130,11 @@ export async function montarFatos(
   const categorias = [...new Set(orgaos.map((o) => o.tipo))];
   const idDaCategoria = new Map<TipoDemandante, number>(categorias.map((tipo, i) => [tipo, i + 1]));
   const tipoDoOrgao = new Map(orgaos.map((o) => [o.id, o.tipo]));
-  const categoriasBase: OrgaoBase[] = categorias.map((tipo) => ({ id: idDaCategoria.get(tipo)!, nome: ROTULO_TIPO_DEMANDANTE[tipo], tipo }));
+  const categoriasBase: OrgaoBase[] = categorias.map((tipo) => ({
+    id: idDaCategoria.get(tipo)!,
+    nome: ROTULO_TIPO_DEMANDANTE[tipo],
+    tipo,
+  }));
   const porCategoria = agregarPorOrgao(
     categoriasBase,
     demandas.map((d) => ({ ...d, demandanteId: idDaCategoria.get(tipoDoOrgao.get(d.demandanteId)!)! })),
@@ -137,12 +143,22 @@ export async function montarFatos(
   ).orgaos;
 
   const totais = porOrgao.reduce(
-    (soma, o) => ({ noPrazo: soma.noPrazo + o.noPrazo, foraDoPrazo: soma.foraDoPrazo + o.foraDoPrazo, emAberto: soma.emAberto + o.emAberto, vencidas: soma.vencidas + o.vencidas }),
+    (soma, o) => ({
+      noPrazo: soma.noPrazo + o.noPrazo,
+      foraDoPrazo: soma.foraDoPrazo + o.foraDoPrazo,
+      emAberto: soma.emAberto + o.emAberto,
+      vencidas: soma.vencidas + o.vencidas,
+    }),
     { noPrazo: 0, foraDoPrazo: 0, emAberto: 0, vencidas: 0 },
   );
 
   // Prazo que o conjunto dos órgãos costuma conceder: mediana de todos os prazos concedidos
-  const prazosConcedidos = agregarPorOrgao([{ id: 0, nome: 'todos', tipo: 'outro' }], demandas.map((d) => ({ ...d, demandanteId: 0 })), hoje, fuso).orgaos[0]!;
+  const prazosConcedidos = agregarPorOrgao(
+    [{ id: 0, nome: 'todos', tipo: 'outro' }],
+    demandas.map((d) => ({ ...d, demandanteId: 0 })),
+    hoje,
+    fuso,
+  ).orgaos[0]!;
 
   const recebidasPorMes = new Map<string, number>();
   for (const d of demandas) {

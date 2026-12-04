@@ -25,7 +25,14 @@ export function Esqueci() {
 
           <div className="field-group">
             <label htmlFor="email">Digite seu email de acesso</label>
-            <input type="email" id="email" placeholder="Digite seu Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <input
+              type="email"
+              id="email"
+              placeholder="Digite seu Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
           </div>
 
           <button type="submit">Enviar</button>
@@ -49,7 +56,16 @@ export function Esqueci() {
           <circle cx="-80" cy="960" r="320" fill="#1c3a30" opacity="0.5" />
           <circle cx="1440" cy="60" r="380" fill="none" stroke="#CC8712" strokeWidth="1.5" opacity="0.7" />
           <circle cx="-60" cy="500" r="260" fill="none" stroke="#CC8712" strokeWidth="1.5" opacity="0.6" />
-          <circle cx="1250" cy="-150" r="420" fill="none" stroke="#5a6b63" strokeWidth="1" strokeDasharray="2 6" opacity="0.5" />
+          <circle
+            cx="1250"
+            cy="-150"
+            r="420"
+            fill="none"
+            stroke="#5a6b63"
+            strokeWidth="1"
+            strokeDasharray="2 6"
+            opacity="0.5"
+          />
           <circle cx="1120" cy="40" r="5" fill="#CC8712" />
           <circle cx="1300" cy="220" r="4" fill="#CC8712" />
           <circle cx="80" cy="640" r="5" fill="#CC8712" />

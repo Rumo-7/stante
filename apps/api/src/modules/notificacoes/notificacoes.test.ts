@@ -24,8 +24,7 @@ beforeEach(async () => {
 });
 afterAll(() => prisma.$disconnect());
 
-const avisosDe = (userId: number) =>
-  prisma.notificacao.findMany({ where: { userId }, orderBy: { id: 'asc' } });
+const avisosDe = (userId: number) => prisma.notificacao.findMany({ where: { userId }, orderBy: { id: 'asc' } });
 
 /** Um gestor, um inspetor já vinculado a um fiscal, e um órgão. */
 async function cenario() {
@@ -152,7 +151,9 @@ describe('avisos por evento', () => {
     const outroGestor = await criarUsuarioComSessao('gestor');
 
     await post(inspetor.cookie, '/api/demandas', {
-      demandanteId: demandante.id, assunto: 'Acidente grave', prazo: em(2),
+      demandanteId: demandante.id,
+      assunto: 'Acidente grave',
+      prazo: em(2),
     }).expect(201);
 
     for (const g of [gestor, outroGestor]) {
@@ -167,7 +168,9 @@ describe('avisos por evento', () => {
   it('validar avisa quem abriu a demanda, e não o gestor que validou', async () => {
     const { gestor, inspetor, demandante } = await cenario();
     const criada = await post(inspetor.cookie, '/api/demandas', {
-      demandanteId: demandante.id, assunto: 'Denúncia', prazo: em(10),
+      demandanteId: demandante.id,
+      assunto: 'Denúncia',
+      prazo: em(10),
     }).expect(201);
 
     await post(gestor.cookie, `/api/demandas/${criada.body.id}/validar`, {}).expect(200);
@@ -181,7 +184,12 @@ describe('avisos por evento', () => {
   it('atribuir um fiscal avisa o usuário dele; sem mudança, não avisa', async () => {
     const { gestor, inspetor, demandante } = await cenario();
     const outroFiscal = await criarFiscal('Fiscal sem acesso');
-    const demanda = await criarDemanda({ demandanteId: demandante.id, fiscalId: outroFiscal.id, assunto: 'x', prazo: data(em(30)) });
+    const demanda = await criarDemanda({
+      demandanteId: demandante.id,
+      fiscalId: outroFiscal.id,
+      assunto: 'x',
+      prazo: data(em(30)),
+    });
     const meuFiscalId = (await prisma.fiscal.findFirstOrThrow({ where: { userId: inspetor.user.id } })).id;
 
     await patch(gestor.cookie, demanda.id, { fiscalId: meuFiscalId }).expect(200);
@@ -200,7 +208,10 @@ describe('avisos por evento', () => {
   it('criar uma demanda já com fiscal avisa o fiscal', async () => {
     const { gestor, inspetor, fiscal, demandante } = await cenario();
     await post(gestor.cookie, '/api/demandas', {
-      demandanteId: demandante.id, fiscalId: fiscal.id, assunto: 'Planejada', prazo: em(20),
+      demandanteId: demandante.id,
+      fiscalId: fiscal.id,
+      assunto: 'Planejada',
+      prazo: em(20),
     }).expect(201);
 
     expect((await avisosDe(inspetor.user.id)).map((a) => a.tipo)).toEqual(['demanda_atribuida']);

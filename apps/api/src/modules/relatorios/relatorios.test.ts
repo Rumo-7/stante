@@ -106,8 +106,24 @@ describe('montarFatos', () => {
       { categoria: 'Sindicatos', recebidas: 2, concluidas: 1, taxaConclusaoPct: 50, pontualidadePct: 50 },
     ]);
     expect(fatos.principaisOrgaos).toEqual([
-      { nome: 'Órgão A (OA)', recebidas: 3, participacaoPct: 60, concluidas: 2, vencidas: 1, pontualidadePct: 33, tempoMedianoParaConcluirDias: 12.5 },
-      { nome: 'Órgão B', recebidas: 2, participacaoPct: 40, concluidas: 1, vencidas: 1, pontualidadePct: 50, tempoMedianoParaConcluirDias: 7 },
+      {
+        nome: 'Órgão A (OA)',
+        recebidas: 3,
+        participacaoPct: 60,
+        concluidas: 2,
+        vencidas: 1,
+        pontualidadePct: 33,
+        tempoMedianoParaConcluirDias: 12.5,
+      },
+      {
+        nome: 'Órgão B',
+        recebidas: 2,
+        participacaoPct: 40,
+        concluidas: 1,
+        vencidas: 1,
+        pontualidadePct: 50,
+        tempoMedianoParaConcluirDias: 7,
+      },
     ]);
   });
 
@@ -191,7 +207,8 @@ describe('numerosForaDosDados', () => {
   } as unknown as FatosParecer;
 
   it('aceita o que está nos dados, inclusive porcentagem, ano e decimal com vírgula', () => {
-    const texto = 'Em 2025 foram recebidas 5 demandas (60% concluídas), com mediana de 16,5 dias; de 01/01/2025 a 31/03/2025.';
+    const texto =
+      'Em 2025 foram recebidas 5 demandas (60% concluídas), com mediana de 16,5 dias; de 01/01/2025 a 31/03/2025.';
     expect(numerosForaDosDados(texto, fatos)).toEqual([]);
   });
 
@@ -200,7 +217,10 @@ describe('numerosForaDosDados', () => {
   });
 
   it('aponta o número que a IA inventou, uma vez só', () => {
-    expect(numerosForaDosDados('Foram lavradas 37 interdições; as 37 interdições e 12 autos.', fatos)).toEqual(['37', '12']);
+    expect(numerosForaDosDados('Foram lavradas 37 interdições; as 37 interdições e 12 autos.', fatos)).toEqual([
+      '37',
+      '12',
+    ]);
   });
 
   it('ignora a numeração de títulos e de listas', () => {
@@ -235,7 +255,13 @@ describe('GeradorGroq', () => {
 
     const saida = await gerador(fetchFalso).gerar(MENSAGENS);
 
-    expect(saida).toEqual({ texto: 'Texto do parecer', modelo: 'modelo-de-teste-v2', tokensEntrada: 120, tokensSaida: 80, truncada: false });
+    expect(saida).toEqual({
+      texto: 'Texto do parecer',
+      modelo: 'modelo-de-teste-v2',
+      tokensEntrada: 120,
+      tokensSaida: 80,
+      truncada: false,
+    });
     expect(chamadas).toHaveLength(1);
     expect(chamadas[0]!.url).toBe('https://exemplo.test/chat');
     const init = chamadas[0]!.init;
@@ -254,16 +280,25 @@ describe('GeradorGroq', () => {
       return resposta({ choices: [{ message: { content: 'ok' } }] });
     }) as unknown as typeof fetch;
 
-    await new GeradorGroq({ chave: CHAVE, modelo: 'openai/gpt-oss-120b', fetchImpl: fetchFalso, url: 'https://exemplo.test/chat' }).gerar(MENSAGENS);
+    await new GeradorGroq({
+      chave: CHAVE,
+      modelo: 'openai/gpt-oss-120b',
+      fetchImpl: fetchFalso,
+      url: 'https://exemplo.test/chat',
+    }).gerar(MENSAGENS);
 
     expect(corpos[0]).toMatchObject({ model: 'openai/gpt-oss-120b', reasoning_effort: 'low' });
   });
 
   it('avisa quando a resposta foi cortada pelo limite de tamanho', async () => {
     const cortada = (async () =>
-      resposta({ choices: [{ message: { content: 'Texto pela metade' }, finish_reason: 'length' }] })) as unknown as typeof fetch;
+      resposta({
+        choices: [{ message: { content: 'Texto pela metade' }, finish_reason: 'length' }],
+      })) as unknown as typeof fetch;
     const completa = (async () =>
-      resposta({ choices: [{ message: { content: 'Texto inteiro' }, finish_reason: 'stop' }] })) as unknown as typeof fetch;
+      resposta({
+        choices: [{ message: { content: 'Texto inteiro' }, finish_reason: 'stop' }],
+      })) as unknown as typeof fetch;
 
     expect((await gerador(cortada).gerar(MENSAGENS)).truncada).toBe(true);
     expect((await gerador(completa).gerar(MENSAGENS)).truncada).toBe(false);
@@ -271,7 +306,9 @@ describe('GeradorGroq', () => {
 
   it('remove o raciocínio que alguns modelos devolvem entre <think> e </think>', async () => {
     const fetchFalso = (async () =>
-      resposta({ choices: [{ message: { content: '<think>pensando em voz alta\nmais uma linha</think>\n## 1. Texto final' } }] })) as unknown as typeof fetch;
+      resposta({
+        choices: [{ message: { content: '<think>pensando em voz alta\nmais uma linha</think>\n## 1. Texto final' } }],
+      })) as unknown as typeof fetch;
     expect((await gerador(fetchFalso).gerar(MENSAGENS)).texto).toBe('## 1. Texto final');
   });
 
@@ -305,7 +342,8 @@ describe('GeradorGroq', () => {
       [500, 502, /indisponível/],
       [503, 502, /indisponível/],
     ])('status %i do serviço vira %i com mensagem clara', async (statusDoServico, statusNosso, mensagem) => {
-      const erro = await falhaCom((async () => resposta({ error: { message: 'detalhe interno' } }, statusDoServico)) as unknown as typeof fetch);
+      const erro = await falhaCom((async () =>
+        resposta({ error: { message: 'detalhe interno' } }, statusDoServico)) as unknown as typeof fetch);
       expect(erro.status).toBe(statusNosso);
       expect(erro.message).toMatch(mensagem);
       // Nem a chave nem o detalhe do serviço chegam até quem usa o sistema
@@ -333,7 +371,8 @@ describe('GeradorGroq', () => {
     });
 
     it('resposta sem texto ou que não é JSON é erro', async () => {
-      const vazia = await falhaCom((async () => resposta({ choices: [{ message: { content: '   ' } }] })) as unknown as typeof fetch);
+      const vazia = await falhaCom((async () =>
+        resposta({ choices: [{ message: { content: '   ' } }] })) as unknown as typeof fetch);
       const lixo = await falhaCom((async () => resposta('isto não é json')) as unknown as typeof fetch);
       expect(vazia.status).toBe(502);
       expect(lixo.status).toBe(502);
@@ -389,8 +428,14 @@ describe('API de pareceres', () => {
 
   it('informa se a IA está configurada', async () => {
     const { cookie } = await criarUsuarioComSessao('gestor');
-    const com = await request(createApp({ gerador: geradorFalso().gerador })).get('/api/relatorios/configuracao').set('Cookie', cookie).expect(200);
-    const sem = await request(createApp({ gerador: null })).get('/api/relatorios/configuracao').set('Cookie', cookie).expect(200);
+    const com = await request(createApp({ gerador: geradorFalso().gerador }))
+      .get('/api/relatorios/configuracao')
+      .set('Cookie', cookie)
+      .expect(200);
+    const sem = await request(createApp({ gerador: null }))
+      .get('/api/relatorios/configuracao')
+      .set('Cookie', cookie)
+      .expect(200);
     expect(com.body).toEqual({ iaDisponivel: true, modelo: 'modelo-falso' });
     expect(sem.body).toEqual({ iaDisponivel: false, modelo: null });
   });
@@ -399,7 +444,11 @@ describe('API de pareceres', () => {
     const { cookie } = await criarUsuarioComSessao('gestor');
     await cenario();
     const { gerador, chamadas } = geradorFalso();
-    const res = await request(createApp({ gerador })).get('/api/relatorios/fatos').query(PERIODO).set('Cookie', cookie).expect(200);
+    const res = await request(createApp({ gerador }))
+      .get('/api/relatorios/fatos')
+      .query(PERIODO)
+      .set('Cookie', cookie)
+      .expect(200);
 
     expect(res.body.demandas.recebidas).toBe(5);
     expect(chamadas).toHaveLength(0);
@@ -424,7 +473,12 @@ describe('API de pareceres', () => {
     expect(JSON.stringify(chamadas[0])).not.toContain(NOME_DE_FISCAL);
 
     const salvo = await prisma.relatorio.findUniqueOrThrow({ where: { id: res.body.id } });
-    expect(salvo).toMatchObject({ modelo: 'modelo-falso', tokensEntrada: 300, tokensSaida: 150, geradoPorId: gestor.user.id });
+    expect(salvo).toMatchObject({
+      modelo: 'modelo-falso',
+      tokensEntrada: 300,
+      tokensSaida: 150,
+      geradoPorId: gestor.user.id,
+    });
     expect((salvo.fatos as unknown as FatosParecer).demandas.recebidas).toBe(5);
   });
 
@@ -434,7 +488,13 @@ describe('API de pareceres', () => {
     const cortado: GeradorDeTexto = {
       modelo: 'modelo-falso',
       async gerar() {
-        return { texto: '## 1. IDENTIFICAÇÃO E OBJETIVO\nComeço do texto', modelo: 'modelo-falso', tokensEntrada: 1, tokensSaida: 4000, truncada: true };
+        return {
+          texto: '## 1. IDENTIFICAÇÃO E OBJETIVO\nComeço do texto',
+          modelo: 'modelo-falso',
+          tokensEntrada: 1,
+          tokensSaida: 4000,
+          truncada: true,
+        };
       },
     };
 
@@ -479,7 +539,11 @@ describe('API de pareceres', () => {
     ['sem período', {}, 'Informe o período do parecer.'],
     ['data fora do formato', { de: '01/01/2025', ate: '2025-03-31' }, 'Data inválida (use AAAA-MM-DD).'],
     ['período invertido', { de: '2025-03-31', ate: '2025-01-01' }, 'A data inicial não pode ser depois da final.'],
-    ['período maior que um ano', { de: '2024-01-01', ate: '2025-12-31' }, 'O período do parecer pode ter no máximo um ano.'],
+    [
+      'período maior que um ano',
+      { de: '2024-01-01', ate: '2025-12-31' },
+      'O período do parecer pode ter no máximo um ano.',
+    ],
   ])('rejeita %s', async (_nome, corpo, mensagem) => {
     const { cookie } = await criarUsuarioComSessao('gestor');
     const { gerador, chamadas } = geradorFalso();
@@ -500,7 +564,10 @@ describe('API de pareceres', () => {
     expect(lista.body.map((r: { id: number }) => r.id)).toEqual([segundo.id, primeiro.id]);
     expect(lista.body[0]).not.toHaveProperty('texto');
     expect(lista.body[0]).not.toHaveProperty('fatos');
-    expect(lista.body[0]).toMatchObject({ periodo: { de: '2025-02-01', ate: '2025-03-31' }, geradoPor: gestor.user.nome });
+    expect(lista.body[0]).toMatchObject({
+      periodo: { de: '2025-02-01', ate: '2025-03-31' },
+      geradoPor: gestor.user.nome,
+    });
 
     const aberto = await request(app).get(`/api/relatorios/${primeiro.id}`).set('Cookie', gestor.cookie).expect(200);
     expect(aberto.body.texto).toBe(primeiro.texto);

@@ -25,7 +25,8 @@ function LinhaPrazo({
   aoAbrir: () => void;
 }) {
   const dias = diasParaPrazo(demanda.prazo, hoje);
-  const borda = demanda.status === 'vencida' ? 'borda-vencida' : demanda.status === 'prazo_critico' ? 'borda-critico' : '';
+  const borda =
+    demanda.status === 'vencida' ? 'borda-vencida' : demanda.status === 'prazo_critico' ? 'borda-critico' : '';
 
   return (
     <div className={`prazo-row ${borda}`}>
@@ -74,7 +75,13 @@ function Secao({
       <div className="prazo-secao-lista">
         {demandas.length === 0 && <p className="empty-state">{vazio}</p>}
         {demandas.map((demanda) => (
-          <LinhaPrazo key={demanda.id} demanda={demanda} hoje={hoje} risco={riscos.get(demanda.id)} aoAbrir={() => aoAbrir(demanda.id)} />
+          <LinhaPrazo
+            key={demanda.id}
+            demanda={demanda}
+            hoje={hoje}
+            risco={riscos.get(demanda.id)}
+            aoAbrir={() => aoAbrir(demanda.id)}
+          />
         ))}
       </div>
     </div>
@@ -99,10 +106,7 @@ export function Prazos() {
   const riscos = useMemo(() => mapaDoRadar(radar.data), [radar.data]);
 
   // Cada visão pede ao servidor só o que mostra
-  const lista = useDemandas(
-    { ativas: true, ate: adicionarDias(hoje, DIAS_PROXIMOS), fiscalId },
-    visao === 'lista',
-  );
+  const lista = useDemandas({ ativas: true, ate: adicionarDias(hoje, DIAS_PROXIMOS), fiscalId }, visao === 'lista');
   const ultimoDiaDoMes = new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate();
   const calendario = useDemandas(
     {

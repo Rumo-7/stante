@@ -1,0 +1,12 @@
+# Commits só de formatação (Prettier): o git blame pula estas revisões.
+# O GitHub lê este arquivo sozinho. Localmente, rode uma vez:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style(shared): formata o código com prettier
+2ce3a6bae58a7406a83adbea7d9c747046160374
+# style(api): formata o código com prettier
+8f55eb24938c66e114220e3654d6aad2e23696d8
+# style(web): formata os componentes e telas com prettier
+c77d967373d1ad7b82fe9f59e66c4f7c370cc50a
+# style(web): formata as folhas de estilo com prettier
+5638355c6e33c82451118d5a4ea7350677d0f41a

@@ -2,13 +2,7 @@ import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../app';
 import { prisma } from '../../db';
-import {
-  criarDemanda,
-  criarDemandante,
-  criarUsuarioComSessao,
-  data,
-  limparBanco,
-} from '../../test/fixtures';
+import { criarDemanda, criarDemandante, criarUsuarioComSessao, data, limparBanco } from '../../test/fixtures';
 import { agregarPorOrgao, mediana, type DemandaBase, type OrgaoBase } from './estatisticas';
 
 const FUSO = 'America/Recife';
@@ -30,8 +24,7 @@ function demanda(
 }
 
 const calcular = (orgaos: OrgaoBase[], demandas: DemandaBase[]) => agregarPorOrgao(orgaos, demandas, HOJE, FUSO);
-const doOrgao = (resultado: ReturnType<typeof calcular>, id: number) =>
-  resultado.orgaos.find((o) => o.id === id)!;
+const doOrgao = (resultado: ReturnType<typeof calcular>, id: number) => resultado.orgaos.find((o) => o.id === id)!;
 
 describe('mediana', () => {
   it('ímpar, par e vazio', () => {
@@ -141,7 +134,10 @@ describe('agregarPorOrgao', () => {
   });
 
   it('órgão sem demandas aparece, com zeros e sem taxas inventadas', () => {
-    const resultado = calcular([orgao(1, 'Com demanda'), orgao(2, 'Sem demanda')], [demanda(1, 'aberta', '2026-10-30', '2026-10-01')]);
+    const resultado = calcular(
+      [orgao(1, 'Com demanda'), orgao(2, 'Sem demanda')],
+      [demanda(1, 'aberta', '2026-10-30', '2026-10-01')],
+    );
     expect(doOrgao(resultado, 2)).toMatchObject({
       recebidas: 0,
       concluidas: 0,
@@ -208,7 +204,13 @@ describe('API de estatísticas e cadastro de órgãos', () => {
   const estatisticas = (cookie: string, consulta: Record<string, string> = {}) =>
     request(app).get('/api/demandantes/estatisticas').query(consulta).set('Cookie', cookie);
 
-  async function nova(demandanteId: number, status: DemandaBase['status'], prazo: string, cadastro: string, concluidaEm?: Date) {
+  async function nova(
+    demandanteId: number,
+    status: DemandaBase['status'],
+    prazo: string,
+    cadastro: string,
+    concluidaEm?: Date,
+  ) {
     return criarDemanda({
       demandanteId,
       assunto: 'x',
@@ -240,7 +242,11 @@ describe('API de estatísticas e cadastro de órgãos', () => {
 
     expect(res.body.periodo).toEqual({ de: null, ate: null });
     expect(res.body.resumo).toMatchObject({ orgaosComDemandas: 2, recebidas: 3, concluidas: 2 });
-    expect(res.body.orgaos.map((o: { nome: string }) => o.nome)).toEqual(['Órgão Grande', 'Órgão Pequeno', 'Órgão Parado']);
+    expect(res.body.orgaos.map((o: { nome: string }) => o.nome)).toEqual([
+      'Órgão Grande',
+      'Órgão Pequeno',
+      'Órgão Parado',
+    ]);
     expect(res.body.orgaos[0]).toMatchObject({
       recebidas: 2,
       concluidas: 1,
@@ -269,7 +275,10 @@ describe('API de estatísticas e cadastro de órgãos', () => {
     await nova(orgao.id, 'aberta', '2025-12-30', '2025-02-10');
     await nova(orgao.id, 'aberta', '2025-12-30', '2025-03-15');
     const noite = await criarDemanda({
-      demandanteId: orgao.id, assunto: 'x', prazo: data('2025-12-30'), createdAt: em('2025-03-20', '22:30'),
+      demandanteId: orgao.id,
+      assunto: 'x',
+      prazo: data('2025-12-30'),
+      createdAt: em('2025-03-20', '22:30'),
     });
     expect(noite.id).toBeGreaterThan(0);
 
@@ -306,10 +315,14 @@ describe('API de estatísticas e cadastro de órgãos', () => {
     it('dá para mudar só a categoria, ou só o nome', async () => {
       const gestor = await criarUsuarioComSessao('gestor');
       const orgao = await criarDemandante('Mesmo nome', 'outro');
-      const patch = (corpo: object) => request(app).patch(`/api/demandantes/${orgao.id}`).set('Cookie', gestor.cookie).send(corpo);
+      const patch = (corpo: object) =>
+        request(app).patch(`/api/demandantes/${orgao.id}`).set('Cookie', gestor.cookie).send(corpo);
 
       expect((await patch({ tipo: 'saude' }).expect(200)).body).toMatchObject({ nome: 'Mesmo nome', tipo: 'saude' });
-      expect((await patch({ nome: 'Outro nome' }).expect(200)).body).toMatchObject({ nome: 'Outro nome', tipo: 'saude' });
+      expect((await patch({ nome: 'Outro nome' }).expect(200)).body).toMatchObject({
+        nome: 'Outro nome',
+        tipo: 'saude',
+      });
     });
 
     it('recusa nome repetido, categoria inválida, corpo vazio e órgão inexistente', async () => {
@@ -332,7 +345,11 @@ describe('API de estatísticas e cadastro de órgãos', () => {
       const orgao = await criarDemandante('Órgão', 'outro');
       for (const perfil of ['inspetor', 'representante'] as const) {
         const { cookie } = await criarUsuarioComSessao(perfil);
-        await request(app).patch(`/api/demandantes/${orgao.id}`).set('Cookie', cookie).send({ nome: 'Invadido' }).expect(403);
+        await request(app)
+          .patch(`/api/demandantes/${orgao.id}`)
+          .set('Cookie', cookie)
+          .send({ nome: 'Invadido' })
+          .expect(403);
       }
       await request(app).patch(`/api/demandantes/${orgao.id}`).send({ nome: 'Invadido' }).expect(401);
       expect((await prisma.demandante.findUniqueOrThrow({ where: { id: orgao.id } })).nome).toBe('Órgão');
@@ -342,14 +359,30 @@ describe('API de estatísticas e cadastro de órgãos', () => {
       const gestor = await criarUsuarioComSessao('gestor');
       const inspetor = await criarUsuarioComSessao('inspetor');
 
-      const doGestor = await request(app).post('/api/demandantes').set('Cookie', gestor.cookie).send({ nome: 'Classificado', tipo: 'saude' }).expect(201);
-      const doInspetor = await request(app).post('/api/demandantes').set('Cookie', inspetor.cookie).send({ nome: 'Em campo', tipo: 'saude' }).expect(201);
-      const semTipo = await request(app).post('/api/demandantes').set('Cookie', gestor.cookie).send({ nome: 'Sem tipo' }).expect(201);
+      const doGestor = await request(app)
+        .post('/api/demandantes')
+        .set('Cookie', gestor.cookie)
+        .send({ nome: 'Classificado', tipo: 'saude' })
+        .expect(201);
+      const doInspetor = await request(app)
+        .post('/api/demandantes')
+        .set('Cookie', inspetor.cookie)
+        .send({ nome: 'Em campo', tipo: 'saude' })
+        .expect(201);
+      const semTipo = await request(app)
+        .post('/api/demandantes')
+        .set('Cookie', gestor.cookie)
+        .send({ nome: 'Sem tipo' })
+        .expect(201);
 
       expect(doGestor.body.tipo).toBe('saude');
       expect(doInspetor.body.tipo).toBe('outro');
       expect(semTipo.body.tipo).toBe('outro');
-      await request(app).post('/api/demandantes').set('Cookie', gestor.cookie).send({ nome: 'Inválido', tipo: 'xyz' }).expect(400);
+      await request(app)
+        .post('/api/demandantes')
+        .set('Cookie', gestor.cookie)
+        .send({ nome: 'Inválido', tipo: 'xyz' })
+        .expect(400);
     });
   });
 });

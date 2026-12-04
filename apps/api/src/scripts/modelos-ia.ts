@@ -14,6 +14,7 @@ interface ModeloDaGroq {
 async function main() {
   const chave = process.env.GROQ_API_KEY?.trim();
   const atual = process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b';
+  const atualVisao = process.env.GROQ_MODEL_VISAO?.trim() || 'qwen/qwen3.6-27b';
 
   if (!chave || chave.startsWith('COLE_')) {
     console.error('GROQ_API_KEY não está configurada no apps/api/.env (ainda está o texto de exemplo).');
@@ -45,12 +46,16 @@ async function main() {
 
   const disponivel = modelos.some((modelo) => modelo.id === atual);
   console.log(`Modelo configurado agora: ${atual}  ->  ${disponivel ? 'DISPONÍVEL' : 'NÃO ESTÁ NA LISTA'}\n`);
+  const visaoDisponivel = modelos.some((modelo) => modelo.id === atualVisao);
+  console.log(
+    `Modelo de imagens (GROQ_MODEL_VISAO): ${atualVisao}  ->  ${visaoDisponivel ? 'disponível' : 'não está na lista'}\n`,
+  );
   console.log('Modelos de texto liberados para a sua chave:');
   for (const modelo of modelos) {
     const janela = modelo.context_window ? `  (contexto: ${modelo.context_window})` : '';
     console.log(` - ${modelo.id}${janela}`);
   }
-  console.log('\nPara trocar: edite GROQ_MODEL no apps/api/.env, salve e reinicie a API.');
+  console.log('\nPara trocar: edite GROQ_MODEL (ou GROQ_MODEL_VISAO) no apps/api/.env, salve e reinicie a API.');
 }
 
 main();

@@ -22,6 +22,8 @@ const arquivosNoDisco = () => (fs.existsSync(pastaUploads()) ? fs.readdirSync(pa
 const PDF = Buffer.from('%PDF-1.4\nconteudo de teste\n%%EOF');
 const DOCX = Buffer.concat([Buffer.from('504b0304', 'hex'), Buffer.from('....word/document.xml....')]);
 const DOC = Buffer.concat([Buffer.from('D0CF11E0A1B11AE1', 'hex'), Buffer.alloc(32)]);
+const PNG = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.alloc(32)]);
+const JPG = Buffer.concat([Buffer.from('ffd8ffe0', 'hex'), Buffer.alloc(32)]);
 
 beforeEach(async () => {
   await limparBanco();
@@ -57,6 +59,23 @@ describe('envio de anexos', () => {
     expect(arquivosNoDisco()).toHaveLength(3);
   });
 
+  it('aceita prints em PNG e JPG, com a extensão definida pelo conteúdo', async () => {
+    const { cookie } = await criarUsuarioComSessao('gestor');
+    const { demanda } = await demandaBase();
+
+    await enviar(cookie, demanda.id, PNG, 'print-sei.png').expect(201);
+    // O nome diz PNG, mas os bytes são de JPEG: vale o conteúdo
+    await enviar(cookie, demanda.id, JPG, 'foto.png').expect(201);
+
+    const salvos = await prisma.anexo.findMany({ orderBy: { id: 'asc' } });
+    expect(salvos.map((a) => a.mimeType)).toEqual(['image/png', 'image/jpeg']);
+    expect(
+      arquivosNoDisco()
+        .map((nome) => path.extname(nome))
+        .sort(),
+    ).toEqual(['.jpg', '.png']);
+  });
+
   it('recusa arquivo que só diz ser PDF (mimetype e extensão forjados)', async () => {
     const { cookie } = await criarUsuarioComSessao('gestor');
     const { demanda } = await demandaBase();
@@ -64,7 +83,10 @@ describe('envio de anexos', () => {
     const res = await request(app)
       .post(`/api/demandas/${demanda.id}/anexos`)
       .set('Cookie', cookie)
-      .attach('anexos', Buffer.from('#!/bin/sh\necho invadido'), { filename: 'falso.pdf', contentType: 'application/pdf' });
+      .attach('anexos', Buffer.from('#!/bin/sh\necho invadido'), {
+        filename: 'falso.pdf',
+        contentType: 'application/pdf',
+      });
 
     expect(res.status).toBe(400);
     expect(res.body.erro).toMatch(/Tipo de arquivo não permitido/);
@@ -155,7 +177,11 @@ describe('permissões de anexos', () => {
     const { user, cookie } = await criarUsuarioComSessao('inspetor');
     const meuFiscal = await criarFiscal('Meu', user.id);
     const outro = await criarFiscal('Outro');
-    const { demanda: minhaEmAnalise } = await demandaBase({ fiscalId: meuFiscal.id, status: 'em_analise', origem: 'campo' });
+    const { demanda: minhaEmAnalise } = await demandaBase({
+      fiscalId: meuFiscal.id,
+      status: 'em_analise',
+      origem: 'campo',
+    });
     const { demanda: alheia } = await demandaBase({ fiscalId: outro.id });
 
     await enviar(cookie, minhaEmAnalise.id, PDF).expect(201);

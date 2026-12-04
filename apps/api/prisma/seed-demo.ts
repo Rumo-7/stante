@@ -23,21 +23,125 @@ interface DemandaDemo {
 }
 
 const DEMANDAS: DemandaDemo[] = [
-  { demandante: 'Ministério Público do Trabalho (MPT)', assunto: 'Laudo de insalubridade — Frigorífico Boa Carne', prazo: -4, status: 'aberta', fiscal: 'Carlos Melo', criadaHa: 40 },
-  { demandante: 'Ministério Público do Trabalho (MPT)', assunto: 'Vistoria por acidente fatal — Construtora Alfa', prazo: 2, status: 'em_andamento', fiscal: 'Patrícia Souza', criadaHa: 12 },
-  { demandante: 'Justiça do Trabalho', assunto: 'Perícia ergonômica — Central de atendimento Beta', prazo: 4, status: 'aberta', fiscal: 'Ricardo Alves', criadaHa: 9 },
-  { demandante: 'Sindicatos de Trabalhadores', assunto: 'Denúncia de ruído excessivo — Metalúrgica Gama', prazo: 12, status: 'em_andamento', fiscal: 'Fernanda Costa', criadaHa: 20 },
-  { demandante: 'Comissão Intersetorial de Saúde do Trabalhador e da Trabalhadora (CISTT)', assunto: 'Relatório de ações do 2º semestre', prazo: 25, status: 'aberta', fiscal: null, criadaHa: 5 },
-  { demandante: 'Ministério Público Estadual (MPE)', assunto: 'Investigação de intoxicação — Usina Delta', prazo: 45, status: 'aberta', fiscal: 'Carlos Melo', criadaHa: 3 },
-  { demandante: 'Sindicatos de Trabalhadores', assunto: 'Avaliação de EPIs — Frigorífico Kappa', prazo: 60, status: 'aberta', fiscal: 'Ricardo Alves', criadaHa: 15 },
-  { demandante: 'Ministério Público do Trabalho (MPT)', assunto: 'Atualização cadastral de empresas', prazo: 1, status: 'em_andamento', fiscal: 'Fernanda Costa', criadaHa: 22 },
-  { demandante: 'Auditoria Fiscal do Trabalho (MTE)', assunto: 'Inspeção conjunta — Porto de Suape', prazo: -12, status: 'concluida', fiscal: 'Ricardo Alves', criadaHa: 60, concluidaHa: 20 },
-  { demandante: 'Unidades Básicas de Saúde (UBS)', assunto: 'Notificação de LER/DORT — Escola Épsilon', prazo: -30, status: 'concluida', fiscal: 'Patrícia Souza', criadaHa: 75, concluidaHa: 40 },
-  { demandante: 'Vigilância Sanitária (VISA)', assunto: 'Parecer sanitário — Lavanderia Zeta', prazo: -50, status: 'concluida', fiscal: 'Fernanda Costa', criadaHa: 100, concluidaHa: 65 },
-  { demandante: 'Hospitais e Unidades de Pronto Atendimento (UPAs)', assunto: 'Acidente com material biológico — Hospital Eta', prazo: -8, status: 'concluida', fiscal: 'Carlos Melo', criadaHa: 30, concluidaHa: 10 },
+  {
+    demandante: 'Ministério Público do Trabalho (MPT)',
+    assunto: 'Laudo de insalubridade — Frigorífico Boa Carne',
+    prazo: -4,
+    status: 'aberta',
+    fiscal: 'Carlos Melo',
+    criadaHa: 40,
+  },
+  {
+    demandante: 'Ministério Público do Trabalho (MPT)',
+    assunto: 'Vistoria por acidente fatal — Construtora Alfa',
+    prazo: 2,
+    status: 'em_andamento',
+    fiscal: 'Patrícia Souza',
+    criadaHa: 12,
+  },
+  {
+    demandante: 'Justiça do Trabalho',
+    assunto: 'Perícia ergonômica — Central de atendimento Beta',
+    prazo: 4,
+    status: 'aberta',
+    fiscal: 'Ricardo Alves',
+    criadaHa: 9,
+  },
+  {
+    demandante: 'Sindicatos de Trabalhadores',
+    assunto: 'Denúncia de ruído excessivo — Metalúrgica Gama',
+    prazo: 12,
+    status: 'em_andamento',
+    fiscal: 'Fernanda Costa',
+    criadaHa: 20,
+  },
+  {
+    demandante: 'Comissão Intersetorial de Saúde do Trabalhador e da Trabalhadora (CISTT)',
+    assunto: 'Relatório de ações do 2º semestre',
+    prazo: 25,
+    status: 'aberta',
+    fiscal: null,
+    criadaHa: 5,
+  },
+  {
+    demandante: 'Ministério Público Estadual (MPE)',
+    assunto: 'Investigação de intoxicação — Usina Delta',
+    prazo: 45,
+    status: 'aberta',
+    fiscal: 'Carlos Melo',
+    criadaHa: 3,
+  },
+  {
+    demandante: 'Sindicatos de Trabalhadores',
+    assunto: 'Avaliação de EPIs — Frigorífico Kappa',
+    prazo: 60,
+    status: 'aberta',
+    fiscal: 'Ricardo Alves',
+    criadaHa: 15,
+  },
+  {
+    demandante: 'Ministério Público do Trabalho (MPT)',
+    assunto: 'Atualização cadastral de empresas',
+    prazo: 1,
+    status: 'em_andamento',
+    fiscal: 'Fernanda Costa',
+    criadaHa: 22,
+  },
+  {
+    demandante: 'Auditoria Fiscal do Trabalho (MTE)',
+    assunto: 'Inspeção conjunta — Porto de Suape',
+    prazo: -12,
+    status: 'concluida',
+    fiscal: 'Ricardo Alves',
+    criadaHa: 60,
+    concluidaHa: 20,
+  },
+  {
+    demandante: 'Unidades Básicas de Saúde (UBS)',
+    assunto: 'Notificação de LER/DORT — Escola Épsilon',
+    prazo: -30,
+    status: 'concluida',
+    fiscal: 'Patrícia Souza',
+    criadaHa: 75,
+    concluidaHa: 40,
+  },
+  {
+    demandante: 'Vigilância Sanitária (VISA)',
+    assunto: 'Parecer sanitário — Lavanderia Zeta',
+    prazo: -50,
+    status: 'concluida',
+    fiscal: 'Fernanda Costa',
+    criadaHa: 100,
+    concluidaHa: 65,
+  },
+  {
+    demandante: 'Hospitais e Unidades de Pronto Atendimento (UPAs)',
+    assunto: 'Acidente com material biológico — Hospital Eta',
+    prazo: -8,
+    status: 'concluida',
+    fiscal: 'Carlos Melo',
+    criadaHa: 30,
+    concluidaHa: 10,
+  },
   // Abertas em campo pelo inspetor de demonstração (Patrícia Souza), aguardando validação
-  { demandante: 'Cidadãos e Trabalhadores (via Ouvidoria)', assunto: 'Denúncia de trabalho em altura sem proteção — Obra Theta', prazo: 6, status: 'em_analise', fiscal: 'Patrícia Souza', criadaHa: 1, campo: true },
-  { demandante: 'Cidadãos e Trabalhadores (via Ouvidoria)', assunto: 'Calor excessivo em fundição — Indústria Iota', prazo: 9, status: 'em_analise', fiscal: 'Patrícia Souza', criadaHa: 0, campo: true },
+  {
+    demandante: 'Cidadãos e Trabalhadores (via Ouvidoria)',
+    assunto: 'Denúncia de trabalho em altura sem proteção — Obra Theta',
+    prazo: 6,
+    status: 'em_analise',
+    fiscal: 'Patrícia Souza',
+    criadaHa: 1,
+    campo: true,
+  },
+  {
+    demandante: 'Cidadãos e Trabalhadores (via Ouvidoria)',
+    assunto: 'Calor excessivo em fundição — Indústria Iota',
+    prazo: 9,
+    status: 'em_analise',
+    fiscal: 'Patrícia Souza',
+    criadaHa: 0,
+    campo: true,
+  },
 ];
 
 async function criarUsuarioDemo(nome: string, email: string, perfil: 'inspetor' | 'representante', senha: string) {
@@ -60,13 +164,26 @@ async function main() {
 
   const fiscais = new Map((await prisma.fiscal.findMany()).map((f) => [f.nome, f.id]));
   const demandantes = new Map((await prisma.demandante.findMany()).map((d) => [d.nome, d.id]));
-  const idFiscal = (nome: string) => fiscais.get(nome) ?? (() => { throw new Error(`Fiscal não encontrado: ${nome} (rode npm run db:seed antes)`); })();
-  const idDemandante = (nome: string) => demandantes.get(nome) ?? (() => { throw new Error(`Demandante não encontrado: ${nome} (rode npm run db:seed antes)`); })();
+  const idFiscal = (nome: string) =>
+    fiscais.get(nome) ??
+    (() => {
+      throw new Error(`Fiscal não encontrado: ${nome} (rode npm run db:seed antes)`);
+    })();
+  const idDemandante = (nome: string) =>
+    demandantes.get(nome) ??
+    (() => {
+      throw new Error(`Demandante não encontrado: ${nome} (rode npm run db:seed antes)`);
+    })();
 
   const inspetor = await criarUsuarioDemo('Patrícia Souza (demo)', 'inspetor@stante.local', 'inspetor', senha);
   await prisma.fiscal.update({ where: { id: idFiscal('Patrícia Souza') }, data: { userId: inspetor.id } });
 
-  const representante = await criarUsuarioDemo('Representante MPT (demo)', 'representante@stante.local', 'representante', senha);
+  const representante = await criarUsuarioDemo(
+    'Representante MPT (demo)',
+    'representante@stante.local',
+    'representante',
+    senha,
+  );
   await prisma.user.update({
     where: { id: representante.id },
     data: { demandanteId: idDemandante('Ministério Público do Trabalho (MPT)') },

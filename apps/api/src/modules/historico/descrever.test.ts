@@ -8,10 +8,14 @@ describe('demanda criada', () => {
     expect(descrever('criada', { origem: 'planejada' })).toBe('Demanda criada');
   });
 
-  it('aberta em campo avisa que aguarda validação', () => {
-    expect(descrever('criada', { origem: 'campo' })).toBe(
-      'Demanda aberta em campo (aguardando validação do gestor)',
+  it('criada com processo SEI mostra o número do processo', () => {
+    expect(descrever('criada', { origem: 'planejada', processoSei: '25000.000001/2026-11' })).toBe(
+      'Demanda criada (processo SEI 25000.000001/2026-11)',
     );
+  });
+
+  it('aberta em campo avisa que aguarda validação', () => {
+    expect(descrever('criada', { origem: 'campo' })).toBe('Demanda aberta em campo (aguardando validação do gestor)');
   });
 
   it('sem a origem guardada, vale como criada normalmente', () => {
@@ -30,9 +34,7 @@ describe('fiscal alterado', () => {
   });
 
   it('remover o fiscal mostra quem era', () => {
-    expect(descrever('fiscal_alterado', { de: 'Carla Fiscal', para: null })).toBe(
-      'Fiscal removido (era Carla Fiscal)',
-    );
+    expect(descrever('fiscal_alterado', { de: 'Carla Fiscal', para: null })).toBe('Fiscal removido (era Carla Fiscal)');
   });
 
   it('trocar de fiscal mostra o antes e o depois', () => {

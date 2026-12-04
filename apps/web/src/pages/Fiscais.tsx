@@ -46,9 +46,7 @@ function CartaoFiscal({ fiscal }: { fiscal: Fiscal }) {
         <div className="valor">{fiscal.demandas_ativas}</div>
         <p className="rotulo">demanda(s) ativa(s)</p>
         <span className={`badge ${carga.classe}`}>{carga.rotulo}</span>
-        <p className="fiscal-acesso">
-          {fiscal.usuarioId ? 'Tem acesso ao sistema' : 'Sem acesso ao sistema'}
-        </p>
+        <p className="fiscal-acesso">{fiscal.usuarioId ? 'Tem acesso ao sistema' : 'Sem acesso ao sistema'}</p>
       </div>
       <div className="fiscal-footer">
         <img src={logo} alt="" />
@@ -139,7 +137,9 @@ export function Fiscais() {
       {fiscais.data?.length === 0 && <p className="empty-state">Nenhum fiscal cadastrado ainda.</p>}
 
       <section className="fiscais-grid">
-        {fiscais.data?.map((fiscal) => <CartaoFiscal key={fiscal.id} fiscal={fiscal} />)}
+        {fiscais.data?.map((fiscal) => (
+          <CartaoFiscal key={fiscal.id} fiscal={fiscal} />
+        ))}
       </section>
 
       {modalAberto && <NovoFiscalModal onFechar={() => setModalAberto(false)} />}

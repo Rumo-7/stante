@@ -1,9 +1,13 @@
 import { env } from '../../env';
 import { ErroHttp } from '../../http/erros';
 
+/** Parte de uma mensagem com imagem (protocolo da OpenAI, que a Groq segue). */
+export type ParteMensagemIA = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
+
 export interface MensagemIA {
   role: 'system' | 'user';
-  content: string;
+  /** Texto, ou partes de texto e imagem (só para modelos de visão). */
+  content: string | ParteMensagemIA[];
 }
 
 export interface RespostaIA {
@@ -30,6 +34,8 @@ interface OpcoesGroq {
   /** Para os testes trocarem a rede por um falso. */
   fetchImpl?: typeof fetch;
   tempoLimiteMs?: number;
+  /** Variável do .env que escolhe este modelo, citada quando o modelo não está disponível. */
+  variavelDoModelo?: string;
 }
 
 /**
@@ -74,7 +80,10 @@ export class GeradorGroq implements GeradorDeTexto {
       if (erro instanceof Error && (erro.name === 'TimeoutError' || erro.name === 'AbortError')) {
         throw new ErroHttp(504, 'O serviço de IA não respondeu a tempo. Tente novamente.');
       }
-      console.error('Falha de rede ao chamar o serviço de IA:', erro instanceof Error ? erro.name : 'erro desconhecido');
+      console.error(
+        'Falha de rede ao chamar o serviço de IA:',
+        erro instanceof Error ? erro.name : 'erro desconhecido',
+      );
       throw new ErroHttp(502, 'Não foi possível falar com o serviço de IA. Tente novamente em instantes.');
     }
 
@@ -93,7 +102,7 @@ export class GeradorGroq implements GeradorDeTexto {
       if (detalhe.ehDeModelo || resposta.status === 404) {
         throw new ErroHttp(
           502,
-          `O modelo de IA "${this.opcoes.modelo}" não está disponível para esta chave. Veja os modelos liberados com "npm run ia:modelos" e ajuste GROQ_MODEL no .env.`,
+          `O modelo de IA "${this.opcoes.modelo}" não está disponível para esta chave. Veja os modelos liberados com "npm run ia:modelos" e ajuste ${this.opcoes.variavelDoModelo ?? 'GROQ_MODEL'} no .env.`,
         );
       }
       if (resposta.status === 400) {
@@ -142,4 +151,11 @@ async function lerDetalheDoErro(resposta: Response): Promise<DetalheDoErro> {
 /** Sem a chave configurada não há gerador, e a tela de relatórios avisa isso em vez de falhar. */
 export function criarGeradorPadrao(): GeradorDeTexto | null {
   return env.GROQ_API_KEY ? new GeradorGroq({ chave: env.GROQ_API_KEY, modelo: env.GROQ_MODEL }) : null;
+}
+
+/** Modelo que lê imagens (prints de documentos do SEI). Sem a chave, a leitura de imagens fica desligada. */
+export function criarGeradorVisaoPadrao(): GeradorDeTexto | null {
+  return env.GROQ_API_KEY
+    ? new GeradorGroq({ chave: env.GROQ_API_KEY, modelo: env.GROQ_MODEL_VISAO, variavelDoModelo: 'GROQ_MODEL_VISAO' })
+    : null;
 }
