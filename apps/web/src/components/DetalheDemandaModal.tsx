@@ -320,7 +320,7 @@ export function DetalheDemandaModal({ demanda, onFechar }: { demanda: Demanda; o
               key={inputArquivos}
               type="file"
               multiple
-              accept=".pdf,.doc,.docx"
+              accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
               onChange={(e) => setNovosArquivos(Array.from(e.target.files ?? []))}
             />
             <button

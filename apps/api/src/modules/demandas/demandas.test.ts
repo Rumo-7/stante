@@ -170,11 +170,87 @@ describe('POST /api/demandas', () => {
     expect(res.body.prazo).toBe(em(DIAS_PRAZO_PADRAO));
   });
 
+  it('grava o processo SEI e a data de recebimento; o prazo padrão conta a partir do recebimento', async () => {
+    const { user, cookie } = await criarUsuarioComSessao('gestor');
+    const demandante = await criarDemandante();
+
+    const res = await request(app)
+      .post('/api/demandas')
+      .set('Cookie', cookie)
+      .field('demandanteId', String(demandante.id))
+      .field('assunto', '[Ofício 12/2026] Fiscalização na Empresa Fictícia')
+      .field('processoSei', '25000.000123/2026-11')
+      .field('recebidaEm', em(-10))
+      .field('prazo', '');
+
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({
+      processoSei: '25000.000123/2026-11',
+      recebidaEm: em(-10),
+      prazo: adicionarDias(em(-10), DIAS_PRAZO_PADRAO),
+    });
+
+    const historico = await prisma.historicoDemanda.findMany({ where: { demandaId: res.body.id, tipo: 'criada' } });
+    expect(historico[0]).toMatchObject({ autorId: user.id, dados: { origem: 'planejada', processoSei: '25000.000123/2026-11' } });
+  });
+
+  it('não deixa cadastrar duas demandas com o mesmo processo SEI', async () => {
+    const { cookie } = await criarUsuarioComSessao('gestor');
+    const demandante = await criarDemandante();
+    const existente = await criarDemanda({
+      demandanteId: demandante.id,
+      assunto: 'Já cadastrada',
+      prazo: data(em(10)),
+      processoSei: '25000.000999/2026-11',
+    });
+
+    const res = await request(app)
+      .post('/api/demandas')
+      .set('Cookie', cookie)
+      .send({ demandanteId: demandante.id, assunto: 'Repetida', processoSei: '25000.000999/2026-11' });
+
+    expect(res.status).toBe(409);
+    expect(res.body.erro).toBe(
+      `Já existe uma demanda com o processo SEI 25000.000999/2026-11 (DEM-${String(existente.id).padStart(4, '0')}).`,
+    );
+    expect(await prisma.demanda.count()).toBe(1);
+  });
+
+  it('inspetor também pode informar o processo SEI ao abrir a demanda em campo', async () => {
+    const { user, cookie } = await criarUsuarioComSessao('inspetor');
+    await criarFiscal('Fiscal do Inspetor', user.id);
+    const demandante = await criarDemandante();
+
+    const res = await request(app)
+      .post('/api/demandas')
+      .set('Cookie', cookie)
+      .send({ demandanteId: demandante.id, assunto: 'Campo com SEI', processoSei: '25000.000555/2026-11' });
+
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({ status: 'em_analise', processoSei: '25000.000555/2026-11', recebidaEm: null });
+  });
+
+  it.each([
+    ['recebimento no futuro', { recebidaEm: 1 }, 'A data de recebimento não pode estar no futuro.'],
+    ['prazo antes do recebimento', { recebidaEm: -5, prazo: -6 }, 'O prazo não pode ser anterior à data de recebimento.'],
+  ])('rejeita demanda com %s', async (_nome, deslocamentos, mensagem) => {
+    const { cookie } = await criarUsuarioComSessao('gestor');
+    const demandante = await criarDemandante();
+    const corpo: Record<string, unknown> = { demandanteId: demandante.id, assunto: 'Datas' };
+    if ('recebidaEm' in deslocamentos) corpo.recebidaEm = em(deslocamentos.recebidaEm);
+    if ('prazo' in deslocamentos) corpo.prazo = em(deslocamentos.prazo as number);
+
+    const res = await request(app).post('/api/demandas').set('Cookie', cookie).send(corpo);
+    expect(res.status).toBe(400);
+    expect(res.body.erro).toBe(mensagem);
+  });
+
   it.each([
     ['sem assunto', { assunto: '  ' }, 'Preencha demandante, assunto e prazo.'],
     ['prazo inexistente', { prazo: '2026-02-30' }, 'Informe um prazo válido (AAAA-MM-DD).'],
     ['prazo em outro formato', { prazo: '03/10/2026' }, 'Informe um prazo válido (AAAA-MM-DD).'],
     ['demandante em texto não numérico', { demandanteId: 'abc' }, 'Demandante inválido.'],
+    ['data de recebimento em outro formato', { recebidaEm: '03/10/2026' }, 'Data de recebimento inválida (use AAAA-MM-DD).'],
   ])('rejeita demanda %s', async (_nome, alteracao, mensagem) => {
     const { cookie } = await criarUsuarioComSessao('gestor');
     const demandante = await criarDemandante();

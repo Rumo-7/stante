@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import type { Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import {
   atualizarDemandaSchema,
   criarDemandaSchema,
@@ -57,6 +57,14 @@ async function buscarFiscal(fiscalId: number | null | undefined) {
 
 const prazoIso = (demanda: { prazo: Date }) => demanda.prazo.toISOString().slice(0, 10);
 
+/** O processo SEI é único: avisa qual demanda já o usa, em vez do erro genérico do banco. */
+async function garantirProcessoNovo(processoSei: string) {
+  const existente = await prisma.demanda.findUnique({ where: { processoSei }, select: { id: true } });
+  if (existente) {
+    throw new ErroHttp(409, `Já existe uma demanda com o processo SEI ${processoSei} (${numeroDemanda(existente.id)}).`);
+  }
+}
+
 const TAMANHO_PADRAO_DA_PAGINA = 20;
 
 demandasRouter.get('/', async (req, res) => {
@@ -102,8 +110,15 @@ demandasRouter.post('/', exigirPerfil('gestor', 'inspetor'), receberAnexos, asyn
   const dados = validar(criarDemandaSchema, req.body);
   const usuario = req.usuario!;
   const hoje = hojeNoFuso(env.TZ_NEGOCIO);
-  // Sem prazo informado, vale o padrão contado a partir do dia da entrada
-  const prazo = paraData(dados.prazo ?? prazoPadrao(hoje));
+  if (dados.recebidaEm && dados.recebidaEm > hoje) {
+    throw new ErroHttp(400, 'A data de recebimento não pode estar no futuro.');
+  }
+  // Sem prazo informado, vale o padrão contado a partir do recebimento (ou do dia da entrada), como na importação
+  const prazoIsoInformado = dados.prazo ?? prazoPadrao(dados.recebidaEm ?? hoje);
+  if (dados.recebidaEm && prazoIsoInformado < dados.recebidaEm) {
+    throw new ErroHttp(400, 'O prazo não pode ser anterior à data de recebimento.');
+  }
+  const prazo = paraData(prazoIsoInformado);
   // O formulário pode enviar arquivos junto (multipart); tudo é validado antes de gravar qualquer coisa
   const arquivos = validarArquivos(arquivosDaRequisicao(req));
 
@@ -112,6 +127,12 @@ demandasRouter.post('/', exigirPerfil('gestor', 'inspetor'), receberAnexos, asyn
     select: { id: true },
   });
   if (!demandante) throw new ErroHttp(400, 'Demandante não encontrado.');
+
+  if (dados.processoSei) await garantirProcessoNovo(dados.processoSei);
+  const dadosDoSei = {
+    processoSei: dados.processoSei ?? null,
+    recebidaEm: dados.recebidaEm ? paraData(dados.recebidaEm) : null,
+  };
 
   let dadosCriacao: Prisma.DemandaUncheckedCreateInput;
 
@@ -129,6 +150,7 @@ demandasRouter.post('/', exigirPerfil('gestor', 'inspetor'), receberAnexos, asyn
       status: 'em_analise',
       origem: 'campo',
       criadaPorId: usuario.id,
+      ...dadosDoSei,
     };
   } else {
     await buscarFiscal(dados.fiscalId);
@@ -140,11 +162,15 @@ demandasRouter.post('/', exigirPerfil('gestor', 'inspetor'), receberAnexos, asyn
       status: 'aberta',
       origem: 'planejada',
       criadaPorId: usuario.id,
+      ...dadosDoSei,
     };
   }
 
   const eventos: EventoHistorico[] = [
-    { tipo: 'criada', dados: { origem: dadosCriacao.origem ?? 'planejada' } },
+    {
+      tipo: 'criada',
+      dados: { origem: dadosCriacao.origem ?? 'planejada', ...(dados.processoSei ? { processoSei: dados.processoSei } : {}) },
+    },
     ...arquivos.map((arquivo) => ({ tipo: 'anexo_adicionado' as const, dados: { nome: arquivo.nomeOriginal } })),
   ];
 
@@ -165,6 +191,10 @@ demandasRouter.post('/', exigirPerfil('gestor', 'inspetor'), receberAnexos, asyn
     res.status(201).json(serializarDemanda(criada, hoje));
   } catch (erro) {
     await descartarArquivos(arquivos);
+    // Outro cadastro gravou o mesmo processo entre a conferência e a gravação
+    if (erro instanceof Prisma.PrismaClientKnownRequestError && erro.code === 'P2002' && dados.processoSei) {
+      throw new ErroHttp(409, `Já existe uma demanda com o processo SEI ${dados.processoSei}.`);
+    }
     throw erro;
   }
 });

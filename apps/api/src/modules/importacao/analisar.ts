@@ -2,13 +2,12 @@
 // Não acessa o banco: recebe órgãos, fiscais e processos já existentes no "contexto".
 // Assim as regras são testadas sem Postgres, e a rota só cuida de buscar dados e gravar.
 
-import { dataIsoValida, prazoPadrao } from '@stante/shared';
+import { dataIsoValida, prazoPadrao, TAMANHO_MAXIMO_PROCESSO_SEI } from '@stante/shared';
 import { ErroHttp } from '../../http/erros';
 import { linhaVazia } from './csv';
 
 export const MAXIMO_LINHAS = 1000;
 const TAMANHO_MAXIMO_ASSUNTO = 500;
-const TAMANHO_MAXIMO_PROCESSO = 60;
 
 // ---------------------------------------------------------------- textos
 
@@ -24,6 +23,15 @@ export function normalizar(texto: string): string {
 }
 
 const limpar = (valor: string | undefined) => (valor ?? '').replace(/\s+/g, ' ').trim();
+
+/**
+ * Assunto com a referência do documento antes: "[Ofício 12/2026] Fiscalização na empresa X".
+ * O mesmo formato vale para a planilha e para a leitura de documentos do SEI.
+ */
+export function comReferencia(tipoDocumento: string | null, numeroDocumento: string | null, assunto: string): string {
+  const referencia = [tipoDocumento, numeroDocumento].filter(Boolean).join(' ');
+  return referencia ? `[${referencia}] ${assunto}`.trimEnd() : assunto;
+}
 
 // ---------------------------------------------------------------- colunas
 
@@ -312,8 +320,8 @@ export function analisarPlanilha(linhas: string[][], contexto: ContextoImportaca
     const processoSei = valor('processoSei') || null;
     if (processoSei) {
       const primeiraVez = processosVistos.get(processoSei);
-      if (processoSei.length > TAMANHO_MAXIMO_PROCESSO) {
-        erros.push(`Processo SEI com mais de ${TAMANHO_MAXIMO_PROCESSO} caracteres.`);
+      if (processoSei.length > TAMANHO_MAXIMO_PROCESSO_SEI) {
+        erros.push(`Processo SEI com mais de ${TAMANHO_MAXIMO_PROCESSO_SEI} caracteres.`);
       } else if (primeiraVez !== undefined) {
         erros.push(`Processo ${processoSei} repetido na planilha (já aparece na linha ${primeiraVez}).`);
       } else if (contexto.processosExistentes.has(processoSei)) {
@@ -340,10 +348,8 @@ export function analisarPlanilha(linhas: string[][], contexto: ContextoImportaca
 
     // Assunto: o texto da planilha, com a referência do documento antes e as observações depois
     const textoAssunto = valor('assunto');
-    const referencia = [valor('tipoDocumento'), valor('numeroDocumento')].filter(Boolean).join(' ');
     const observacoes = valor('observacoes');
-    let assunto = textoAssunto;
-    if (referencia) assunto = `[${referencia}] ${assunto}`;
+    let assunto = comReferencia(valor('tipoDocumento'), valor('numeroDocumento'), textoAssunto);
     if (observacoes) assunto = `${assunto} — Obs.: ${observacoes}`;
     if (!textoAssunto) {
       erros.push('Assunto vazio.');

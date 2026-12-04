@@ -117,10 +117,11 @@ Entre com o e-mail e a senha do gestor definidos em `SEED_ADMIN_*`. Outras conta
 - Reabertura de demanda concluída pelo gestor, com motivo registrado no histórico (UH15)
 - Prazos em lista e calendário, com alertas automáticos de prazo crítico e vencido no sino de notificações (UH9)
 - Sugestão de fiscal na atribuição da demanda (UH14)
+- Recebimento de demandas do SEI (UH6): o gestor envia o print, o PDF ou o texto do documento e o formulário da nova demanda é preenchido (órgão, assunto, processo SEI, data de recebimento e prazo) para conferência. Processo e datas são lidos por regras fixas; órgão e assunto, com apoio de IA. Sem acesso direto ao SEI, a leitura parte do que a gestora já tem em mãos
 - Fiscais, demandantes (com estatísticas por órgão) e gestão de usuários
 - **Sentinela:** radar de prazos com selos de risco e parecer técnico de efetividade redigido com apoio de IA
 
-**Ainda não implementado:** login com Google e gov.br (os botões já aparecem na tela de login), recuperação de senha por e-mail (a tela existe, mas falta o envio de e-mails no backend) e integração com o SEI (UH6).
+**Ainda não implementado:** login com Google e gov.br (os botões já aparecem na tela de login), recuperação de senha por e-mail (a tela existe, mas falta o envio de e-mails no backend) e integração direta com a API do SEI (depende de acesso liberado pela TI do órgão; hoje a UH6 é atendida pela leitura de print, PDF ou texto).
 
 ### Demo online
 
@@ -135,7 +136,7 @@ Entre com o e-mail e a senha do gestor definidos em `SEED_ADMIN_*`. Outras conta
 | Código | GitHub (`Rumo-7/stante`) | Origem do deploy contínuo (`autoDeploy` na `main`) |
 | Aplicação (API + front) | Render | Serviço web gratuito, configurado em [`render.yaml`](render.yaml) |
 | Banco de dados | Neon | PostgreSQL gerenciado, acessado pelo Prisma |
-| Anexos (PDF, DOC, DOCX) | Backblaze B2 | Bucket S3-compatível privado; o disco do Render é descartável |
+| Anexos (PDF, DOC, DOCX, PNG, JPG) | Backblaze B2 | Bucket S3-compatível privado; o disco do Render é descartável |
 
 ### Publicando para testes
 

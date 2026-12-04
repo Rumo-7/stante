@@ -250,3 +250,100 @@
     color: #b3261e;
     font-size: 12px;
 }
+
+/* Preencher a nova demanda a partir de um documento do SEI (UH6) */
+.app-shell .sei-leitura {
+    background: #f4f6f5;
+    border: 1px solid #e4e8e5;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+}
+
+.app-shell .sei-leitura-cabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.app-shell .sei-modos {
+    display: flex;
+    gap: 4px;
+}
+
+.app-shell .sei-modos button {
+    border: 1px solid #d5dcd9;
+    background: #fff;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.app-shell .sei-modos button.ativo {
+    background: #315f28;
+    border-color: #315f28;
+    color: #fff;
+}
+
+.app-shell .sei-zona {
+    border: 2px dashed #c8d1cc;
+    border-radius: 10px;
+    background: #fff;
+    padding: 16px;
+    text-align: center;
+    font-size: 13px;
+    color: #5a6b63;
+}
+
+.app-shell .sei-zona.arrastando {
+    border-color: #315f28;
+    background: #eef5ec;
+}
+
+.app-shell .sei-texto {
+    margin-bottom: 0;
+}
+
+.app-shell .sei-leitura .form-message {
+    margin: 8px 0 0;
+}
+
+.app-shell .sei-botao {
+    margin-top: 10px;
+    width: 100%;
+}
+
+.app-shell .sei-resultado {
+    background: #fff6e5;
+    border-left: 4px solid #cc8712;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 13px;
+}
+
+.app-shell .sei-resultado ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+}
+
+/* Campo que veio do documento e ainda não foi conferido (some ao editar) */
+.app-shell .field-group .campo-lido {
+    border-color: #cc8712;
+    background: #fffaf0;
+}
+
+.app-shell .visualmente-oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
