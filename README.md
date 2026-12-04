@@ -242,11 +242,13 @@ As histórias abaixo foram implementadas e validadas por meio de screencasts, di
 | UH3 | Log de alterações (rastreabilidade) | _Screencast em breve_ |
 | UH4 | Dashboard de indicadores com filtros | [![Screencast](https://img.shields.io/badge/Assistir-1B2B22?style=for-the-badge&logo=clickup&logoColor=E0A526)](https://t90171494885.p.clickup-attachments.com/t90171494885/21faaaf5-5b36-42f4-843e-6060c594b854/Screen%20Recording%202026-10-21%20at%2015.39.15.mov?view=open) |
 | UH5 | Inspetor visualiza suas demandas e prazos | _Screencast em breve_ |
+| UH6 | Recebimento de demandas via SEI (planilha CSV e leitura de print, PDF ou texto) | _Screencast em breve_ |
 | UH7 | Registro manual de demanda pelo gestor | [![Screencast](https://img.shields.io/badge/Assistir-1B2B22?style=for-the-badge&logo=clickup&logoColor=E0A526)](https://t90171494885.p.clickup-attachments.com/t90171494885/61102377-4a94-4fca-a876-2c551e000a3f/Screen%20Recording%202026-10-21%20at%2015.39.52.mov?view=open) |
 | UH8 | Cálculo automático de prazo limite na entrada | _Screencast em breve_ |
 | UH9 | Alertas automáticos de proximidade do vencimento | [![Screencast](https://img.shields.io/badge/Assistir-1B2B22?style=for-the-badge&logo=clickup&logoColor=E0A526)](https://t90171494885.p.clickup-attachments.com/t90171494885/eba05906-4106-4f67-863a-85d59fc43847/Screen%20Recording%202026-10-21%20at%2015.42.40.mov?view=open) |
 | UH11 | Central de documentos e anexos por demanda | _Screencast em breve_ |
 | UH12 | Controle de acesso e permissões por perfil | _Screencast em breve_ |
+| UH13 | Fluxo reversível de etapas da demanda | _Screencast em breve_ |
 | UH14 | Sugestão automática de inspetor para atribuição | _Screencast em breve_ |
 | UH15 | Reabertura de demanda vinculada ao histórico | _Screencast em breve_ |
 
@@ -309,6 +311,26 @@ Yasmin Lopes e Marcos Felipe trabalharam na implementação da UH11
 Yasmin Lopes e Leandro Carvalho trabalharam na implementação da UH12
 
 Yasmin Lopes e Lucas Calixto trabalharam na implementação da UH14
+
+### Sprint 3 — autoria e integração por Pull Request
+
+Na Sprint 3, cada mudança foi feita em uma branch própria e integrada por Pull Request. A tabela registra quem escreveu e quem integrou cada PR, de modo que o trabalho possa ser conferido no histórico do repositório.
+
+| PR | O que entrega | Autoria | Integrado por |
+|---|---|---|---|
+| [#4](https://github.com/Rumo-7/stante/pull/4) | UH15 — Novo ciclo da demanda reaberta | Leandro Carvalho | Leandro Carvalho |
+| [#5](https://github.com/Rumo-7/stante/pull/5) | UH3 — Histórico visual (etiquetas e cores por tipo) | Jullya Medeiros | Leandro Carvalho |
+| [#6](https://github.com/Rumo-7/stante/pull/6) | UH6 — Importação de demandas pela planilha do SEI (CSV) | Yasmin Lopes | Leandro Carvalho |
+| [#7](https://github.com/Rumo-7/stante/pull/7) | UH3 — Prazo editável e registrado no histórico | Lucas Calixto | Yasmin Lopes |
+| [#8](https://github.com/Rumo-7/stante/pull/8) | UH13 — Fluxo reversível de etapas com justificativa | Marcos Felipe | Leandro Carvalho |
+| [#9](https://github.com/Rumo-7/stante/pull/9) | Correção: constantes e validações centralizadas | Lucas Calixto | Leandro Carvalho |
+| [#12](https://github.com/Rumo-7/stante/pull/12) | CI com cobertura e verificação do deploy | Leandro Carvalho | João Souza |
+| [#13](https://github.com/Rumo-7/stante/pull/13) | CI dos testes do pacote compartilhado | João Souza | Lucas Calixto |
+| [#14](https://github.com/Rumo-7/stante/pull/14) | Guia de contribuição (CONTRIBUTING.md) | João Souza | Lucas Calixto |
+| [#16](https://github.com/Rumo-7/stante/pull/16) | Lint, Dependabot e auditoria de dependências | Leandro Carvalho | Yasmin Lopes |
+| [#17](https://github.com/Rumo-7/stante/pull/17) | UH6 — Nova demanda preenchida a partir de print, PDF ou texto do SEI | Lucas Calixto | Yasmin Lopes |
+
+Daqui em diante, trabalhos feitos em dupla registram a outra pessoa no commit com `Co-authored-by`, como descrito no [CONTRIBUTING.md](CONTRIBUTING.md).
 
 <br/>
 
