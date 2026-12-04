@@ -108,7 +108,10 @@ describe('POST /api/demandas/sei/leitura', () => {
 
   it('PDF digitalizado sem IA: 422 pedindo o texto', async () => {
     const { cookie } = await criarUsuarioComSessao('gestor');
-    const res = await request(appSemIa).post(LEITURA).set('Cookie', cookie).attach('arquivo', pdfComTexto(), 'scan.pdf');
+    const res = await request(appSemIa)
+      .post(LEITURA)
+      .set('Cookie', cookie)
+      .attach('arquivo', pdfComTexto(), 'scan.pdf');
     expect(res.status).toBe(422);
     expect(res.body.erro).toMatch(/digitalização/);
   });

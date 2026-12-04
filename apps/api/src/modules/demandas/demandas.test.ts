@@ -197,7 +197,10 @@ describe('POST /api/demandas', () => {
     });
 
     const historico = await prisma.historicoDemanda.findMany({ where: { demandaId: res.body.id, tipo: 'criada' } });
-    expect(historico[0]).toMatchObject({ autorId: user.id, dados: { origem: 'planejada', processoSei: '25000.000123/2026-11' } });
+    expect(historico[0]).toMatchObject({
+      autorId: user.id,
+      dados: { origem: 'planejada', processoSei: '25000.000123/2026-11' },
+    });
   });
 
   it('não deixa cadastrar duas demandas com o mesmo processo SEI', async () => {
@@ -238,7 +241,11 @@ describe('POST /api/demandas', () => {
 
   it.each([
     ['recebimento no futuro', { recebidaEm: 1 }, 'A data de recebimento não pode estar no futuro.'],
-    ['prazo antes do recebimento', { recebidaEm: -5, prazo: -6 }, 'O prazo não pode ser anterior à data de recebimento.'],
+    [
+      'prazo antes do recebimento',
+      { recebidaEm: -5, prazo: -6 },
+      'O prazo não pode ser anterior à data de recebimento.',
+    ],
   ])('rejeita demanda com %s', async (_nome, deslocamentos, mensagem) => {
     const { cookie } = await criarUsuarioComSessao('gestor');
     const demandante = await criarDemandante();
@@ -256,7 +263,11 @@ describe('POST /api/demandas', () => {
     ['prazo inexistente', { prazo: '2026-02-30' }, 'Informe um prazo válido (AAAA-MM-DD).'],
     ['prazo em outro formato', { prazo: '03/10/2026' }, 'Informe um prazo válido (AAAA-MM-DD).'],
     ['demandante em texto não numérico', { demandanteId: 'abc' }, 'Demandante inválido.'],
-    ['data de recebimento em outro formato', { recebidaEm: '03/10/2026' }, 'Data de recebimento inválida (use AAAA-MM-DD).'],
+    [
+      'data de recebimento em outro formato',
+      { recebidaEm: '03/10/2026' },
+      'Data de recebimento inválida (use AAAA-MM-DD).',
+    ],
   ])('rejeita demanda %s', async (_nome, alteracao, mensagem) => {
     const { cookie } = await criarUsuarioComSessao('gestor');
     const demandante = await criarDemandante();

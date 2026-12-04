@@ -47,7 +47,9 @@ async function main() {
   const disponivel = modelos.some((modelo) => modelo.id === atual);
   console.log(`Modelo configurado agora: ${atual}  ->  ${disponivel ? 'DISPONÍVEL' : 'NÃO ESTÁ NA LISTA'}\n`);
   const visaoDisponivel = modelos.some((modelo) => modelo.id === atualVisao);
-  console.log(`Modelo de imagens (GROQ_MODEL_VISAO): ${atualVisao}  ->  ${visaoDisponivel ? 'disponível' : 'não está na lista'}\n`);
+  console.log(
+    `Modelo de imagens (GROQ_MODEL_VISAO): ${atualVisao}  ->  ${visaoDisponivel ? 'disponível' : 'não está na lista'}\n`,
+  );
   console.log('Modelos de texto liberados para a sua chave:');
   for (const modelo of modelos) {
     const janela = modelo.context_window ? `  (contexto: ${modelo.context_window})` : '';

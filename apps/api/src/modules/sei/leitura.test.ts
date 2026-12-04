@@ -29,7 +29,13 @@ const respostaIa = (campos: Record<string, unknown>) => `Aqui está:\n\`\`\`json
 describe('interpretarResposta', () => {
   it('lê o JSON mesmo com cerca de código e texto em volta, e descarta valores inválidos', () => {
     const r = interpretarResposta(
-      respostaIa({ orgao: ' MPT ', dataDocumento: '04/11/2026', prazoDias: '15', prazoDiasUteis: 'true', assunto: 'null' }),
+      respostaIa({
+        orgao: ' MPT ',
+        dataDocumento: '04/11/2026',
+        prazoDias: '15',
+        prazoDiasUteis: 'true',
+        assunto: 'null',
+      }),
     );
     expect(r).toMatchObject({ orgao: 'MPT', dataDocumento: null, prazoDias: 15, prazoDiasUteis: true, assunto: null });
   });
@@ -41,7 +47,11 @@ describe('interpretarResposta', () => {
 
 describe('montarMensagens', () => {
   it('lista os órgãos cadastrados e manda a imagem como parte da mensagem', () => {
-    const [sistema, usuario] = montarMensagens({ fonte: 'imagem', imagem: 'data:image/png;base64,AAAA' }, ORGAOS, 'VISAT');
+    const [sistema, usuario] = montarMensagens(
+      { fonte: 'imagem', imagem: 'data:image/png;base64,AAAA' },
+      ORGAOS,
+      'VISAT',
+    );
     expect(sistema!.content).toMatch(/transcricao/);
     expect(usuario!.content).toEqual([
       { type: 'text', text: expect.stringContaining('Ministério Público do Trabalho (MPT)') },
@@ -115,7 +125,10 @@ describe('lerDocumentoSei', () => {
 
   it('prazo e data da IA completam o que a regra fixa não achou; data no futuro é descartada', async () => {
     const gerador = new GeradorFalso(respostaIa({ dataDocumento: '2026-12-25', prazoDias: 5, prazoDiasUteis: true }));
-    const leitura = await lerDocumentoSei({ fonte: 'texto', texto: 'Texto sem datas nem prazo, só um pedido.' }, contexto({ gerador }));
+    const leitura = await lerDocumentoSei(
+      { fonte: 'texto', texto: 'Texto sem datas nem prazo, só um pedido.' },
+      contexto({ gerador }),
+    );
 
     expect(leitura.campos.recebidaEm).toBeNull();
     // 5 dias úteis a partir de hoje (terça, 10/11/2026)
@@ -139,11 +152,17 @@ describe('lerDocumentoSei', () => {
     );
 
     expect(leitura).toMatchObject({ fonte: 'imagem', usouIa: true });
-    expect(leitura.campos).toMatchObject({ demandanteId: 2, processoSei: '25000.012345/2026-11', recebidaEm: '2026-11-04' });
+    expect(leitura.campos).toMatchObject({
+      demandanteId: 2,
+      processoSei: '25000.012345/2026-11',
+      recebidaEm: '2026-11-04',
+    });
   });
 
   it('imagem sem modelo de visão: 503 com a alternativa', async () => {
-    await expect(lerDocumentoSei({ fonte: 'imagem', imagem: 'data:image/png;base64,AAAA' }, contexto())).rejects.toMatchObject({
+    await expect(
+      lerDocumentoSei({ fonte: 'imagem', imagem: 'data:image/png;base64,AAAA' }, contexto()),
+    ).rejects.toMatchObject({
       status: 503,
       message: expect.stringMatching(/Envie o PDF ou cole o texto/),
     });

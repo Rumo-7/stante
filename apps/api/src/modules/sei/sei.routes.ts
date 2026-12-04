@@ -39,7 +39,8 @@ type TipoDocumento = { tipo: 'pdf' } | { tipo: 'imagem'; mimeType: string };
 /** Tipo pelos primeiros bytes: o nome e o mimetype enviados pelo navegador podem ser qualquer coisa. */
 function detectarTipo(conteudo: Buffer): TipoDocumento | null {
   if (conteudo.subarray(0, 5).toString('latin1') === '%PDF-') return { tipo: 'pdf' };
-  if (conteudo.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex'))) return { tipo: 'imagem', mimeType: 'image/png' };
+  if (conteudo.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')))
+    return { tipo: 'imagem', mimeType: 'image/png' };
   if (conteudo.subarray(0, 3).equals(Buffer.from('ffd8ff', 'hex'))) return { tipo: 'imagem', mimeType: 'image/jpeg' };
   if (conteudo.subarray(0, 4).toString('latin1') === 'RIFF' && conteudo.subarray(8, 12).toString('latin1') === 'WEBP') {
     return { tipo: 'imagem', mimeType: 'image/webp' };
@@ -114,7 +115,10 @@ export function criarSeiRouter({ gerador, geradorVisao }: OpcoesSei): Router {
   /** Lê o documento e devolve os campos sugeridos. Não grava nada. */
   router.post('/leitura', limitarLeituras, receberDocumento, async (req, res) => {
     const entrada = await entradaDaRequisicao(req, geradorVisao !== null);
-    const demandantes = await prisma.demandante.findMany({ select: { id: true, nome: true }, orderBy: { nome: 'asc' } });
+    const demandantes = await prisma.demandante.findMany({
+      select: { id: true, nome: true },
+      orderBy: { nome: 'asc' },
+    });
 
     const leitura = await lerDocumentoSei(entrada, {
       hoje: hojeNoFuso(env.TZ_NEGOCIO),

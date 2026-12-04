@@ -59,11 +59,7 @@ export interface RespostaIA {
 
 // ---------------------------------------------------------------- IA
 
-export function montarMensagens(
-  entrada: EntradaLeitura,
-  demandantes: Registro[],
-  unidade: string,
-): MensagemIA[] {
+export function montarMensagens(entrada: EntradaLeitura, demandantes: Registro[], unidade: string): MensagemIA[] {
   const ehImagem = 'imagem' in entrada;
   const instrucoes = [
     `Você lê documentos oficiais (ofícios, memorandos, requisições) recebidos pela ${unidade} pelo sistema SEI`,
@@ -163,7 +159,8 @@ export function combinar(
 
   // Processo SEI: regra fixa no texto; senão, a IA (passando pela mesma regra quando possível)
   const processoSei =
-    encontrarProcessoSei(texto) ?? (ia?.processoSei ? (encontrarProcessoSei(`processo ${ia.processoSei}`) ?? ia.processoSei) : null);
+    encontrarProcessoSei(texto) ??
+    (ia?.processoSei ? (encontrarProcessoSei(`processo ${ia.processoSei}`) ?? ia.processoSei) : null);
   if (!processoSei) avisos.push('Número do processo SEI não encontrado no documento.');
 
   // Data do documento = data de recebimento (não pode estar no futuro)
@@ -239,7 +236,10 @@ export function combinar(
 // ---------------------------------------------------------------- leitura
 
 /** Lê o documento: texto com IA (se houver) e regras fixas; imagem só com o modelo de visão. */
-export async function lerDocumentoSei(entrada: EntradaLeitura, contexto: ContextoLeitura): Promise<LeituraDocumentoSei> {
+export async function lerDocumentoSei(
+  entrada: EntradaLeitura,
+  contexto: ContextoLeitura,
+): Promise<LeituraDocumentoSei> {
   const mensagens = montarMensagens(entrada, contexto.demandantes, contexto.unidade);
 
   if ('imagem' in entrada) {

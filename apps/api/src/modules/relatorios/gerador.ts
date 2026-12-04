@@ -2,9 +2,7 @@ import { env } from '../../env';
 import { ErroHttp } from '../../http/erros';
 
 /** Parte de uma mensagem com imagem (protocolo da OpenAI, que a Groq segue). */
-export type ParteMensagemIA =
-  | { type: 'text'; text: string }
-  | { type: 'image_url'; image_url: { url: string } };
+export type ParteMensagemIA = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
 
 export interface MensagemIA {
   role: 'system' | 'user';

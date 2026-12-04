@@ -69,7 +69,11 @@ describe('envio de anexos', () => {
 
     const salvos = await prisma.anexo.findMany({ orderBy: { id: 'asc' } });
     expect(salvos.map((a) => a.mimeType)).toEqual(['image/png', 'image/jpeg']);
-    expect(arquivosNoDisco().map((nome) => path.extname(nome)).sort()).toEqual(['.jpg', '.png']);
+    expect(
+      arquivosNoDisco()
+        .map((nome) => path.extname(nome))
+        .sort(),
+    ).toEqual(['.jpg', '.png']);
   });
 
   it('recusa arquivo que só diz ser PDF (mimetype e extensão forjados)', async () => {
