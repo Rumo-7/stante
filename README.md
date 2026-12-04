@@ -241,15 +241,16 @@ As histórias abaixo foram implementadas e validadas por meio de screencasts, di
 | UH2 | Painel com contagem de demandas por status | [![Screencast](https://img.shields.io/badge/Assistir-1B2B22?style=for-the-badge&logo=clickup&logoColor=E0A526)](https://t90171494885.p.clickup-attachments.com/t90171494885/18c8f4bf-ec29-45db-bcd0-66c8f4748219/Screen%20Recording%202026-10-21%20at%2015.37.43.mov?view=open) |
 | UH3 | Log de alterações (rastreabilidade) | _Screencast em breve_ |
 | UH4 | Dashboard de indicadores com filtros | [![Screencast](https://img.shields.io/badge/Assistir-1B2B22?style=for-the-badge&logo=clickup&logoColor=E0A526)](https://t90171494885.p.clickup-attachments.com/t90171494885/21faaaf5-5b36-42f4-843e-6060c594b854/Screen%20Recording%202026-10-21%20at%2015.39.15.mov?view=open) |
-| UH5 | Inspetor visualiza suas demandas e prazos | _Screencast em breve_ |
+| UH5 | Inspetor visualiza suas demandas e prazos | [![Screencast](https://img.shields.io/badge/Assistir-1B2B22?style=for-the-badge&logo=clickup&logoColor=E0A526)](https://t90171494885.p.clickup-attachments.com/t90171494885/803280fc-fcb0-44af-800a-49a05fae343b/Screen%20Recording%202026-11-04%20at%2017.03.41.mov?view=open) |
 | UH6 | Recebimento de demandas via SEI (planilha CSV e leitura de print, PDF ou texto) | _Screencast em breve_ |
 | UH7 | Registro manual de demanda pelo gestor | [![Screencast](https://img.shields.io/badge/Assistir-1B2B22?style=for-the-badge&logo=clickup&logoColor=E0A526)](https://t90171494885.p.clickup-attachments.com/t90171494885/61102377-4a94-4fca-a876-2c551e000a3f/Screen%20Recording%202026-10-21%20at%2015.39.52.mov?view=open) |
-| UH8 | Cálculo automático de prazo limite na entrada | _Screencast em breve_ |
+| UH8 | Cálculo automático de prazo limite na entrada | [![Screencast](https://img.shields.io/badge/Assistir-1B2B22?style=for-the-badge&logo=clickup&logoColor=E0A526)](https://t90171494885.p.clickup-attachments.com/t90171494885/3fae4b7f-9ba0-4f79-9f9f-065bed278107/Screen%20Recording%202026-11-04%20at%2017.00.09.mov?view=open) |
 | UH9 | Alertas automáticos de proximidade do vencimento | [![Screencast](https://img.shields.io/badge/Assistir-1B2B22?style=for-the-badge&logo=clickup&logoColor=E0A526)](https://t90171494885.p.clickup-attachments.com/t90171494885/eba05906-4106-4f67-863a-85d59fc43847/Screen%20Recording%202026-10-21%20at%2015.42.40.mov?view=open) |
-| UH11 | Central de documentos e anexos por demanda | _Screencast em breve_ |
-| UH12 | Controle de acesso e permissões por perfil | _Screencast em breve_ |
+| UH10 | Indicador de carga de trabalho para distribuição | [![Screencast](https://img.shields.io/badge/Assistir-1B2B22?style=for-the-badge&logo=clickup&logoColor=E0A526)](https://t90171494885.p.clickup-attachments.com/t90171494885/6f9a8c62-1304-4e56-b093-f162050c7e82/Screen%20Recording%202026-11-04%20at%2016.51.31.mov?view=open) |
+| UH11 | Central de documentos e anexos por demanda | [![Screencast](https://img.shields.io/badge/Assistir-1B2B22?style=for-the-badge&logo=clickup&logoColor=E0A526)](https://t90171494885.p.clickup-attachments.com/t90171494885/d94379c4-60d2-47f3-8756-7aac7c0806be/Screen%20Recording%202026-11-04%20at%2016.37.02.mov?view=open) |
+| UH12 | Controle de acesso e permissões por perfil | [![Screencast](https://img.shields.io/badge/Assistir-1B2B22?style=for-the-badge&logo=clickup&logoColor=E0A526)](https://t90171494885.p.clickup-attachments.com/t90171494885/2b0a6175-f96d-4ffa-ac07-db7d851f552c/Screen%20Recording%202026-11-04%20at%2016.19.06.mov?view=open) |
 | UH13 | Fluxo reversível de etapas da demanda | _Screencast em breve_ |
-| UH14 | Sugestão automática de inspetor para atribuição | _Screencast em breve_ |
+| UH14 | Sugestão automática de inspetor para atribuição | [![Screencast](https://img.shields.io/badge/Assistir-1B2B22?style=for-the-badge&logo=clickup&logoColor=E0A526)](https://t90171494885.p.clickup-attachments.com/t90171494885/0c9f5daa-075f-4cae-bbad-aa76abdd882e/Screen%20Recording%202026-11-04%20at%2016.06.42.mov?view=open) |
 | UH15 | Reabertura de demanda vinculada ao histórico | _Screencast em breve_ |
 
 <br/>
