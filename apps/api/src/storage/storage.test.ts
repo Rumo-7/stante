@@ -1,9 +1,4 @@
-import {
-  DeleteObjectCommand,
-  GetObjectCommand,
-  HeadObjectCommand,
-  PutObjectCommand,
-} from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { esquemaEnv } from '../env';
@@ -52,7 +47,9 @@ describe('ArmazenamentoS3', () => {
   });
 
   it('existe: falha de rede ou de permissão NÃO vira "arquivo não existe"', async () => {
-    const semPermissao = clienteFalso(() => Object.assign(new Error('Forbidden'), { $metadata: { httpStatusCode: 403 } }));
+    const semPermissao = clienteFalso(() =>
+      Object.assign(new Error('Forbidden'), { $metadata: { httpStatusCode: 403 } }),
+    );
     await expect(new ArmazenamentoS3(semPermissao.cliente, 'b').existe('a.pdf')).rejects.toThrow('Forbidden');
   });
 

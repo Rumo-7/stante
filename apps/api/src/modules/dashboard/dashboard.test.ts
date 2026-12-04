@@ -132,7 +132,11 @@ describe('GET /api/dashboard', () => {
     umMesAtras.setUTCMonth(umMesAtras.getUTCMonth() - 2);
 
     await criarDemanda({
-      demandanteId: demandante.id, assunto: 'x', prazo: data(em(30)), status: 'concluida', concluidaEm: umMesAtras,
+      demandanteId: demandante.id,
+      assunto: 'x',
+      prazo: data(em(30)),
+      status: 'concluida',
+      concluidaEm: umMesAtras,
     });
 
     const res = await request(app).get('/api/dashboard').set('Cookie', cookie).expect(200);

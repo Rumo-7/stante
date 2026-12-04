@@ -79,7 +79,10 @@ describe('envio de anexos', () => {
     const res = await request(app)
       .post(`/api/demandas/${demanda.id}/anexos`)
       .set('Cookie', cookie)
-      .attach('anexos', Buffer.from('#!/bin/sh\necho invadido'), { filename: 'falso.pdf', contentType: 'application/pdf' });
+      .attach('anexos', Buffer.from('#!/bin/sh\necho invadido'), {
+        filename: 'falso.pdf',
+        contentType: 'application/pdf',
+      });
 
     expect(res.status).toBe(400);
     expect(res.body.erro).toMatch(/Tipo de arquivo não permitido/);
@@ -170,7 +173,11 @@ describe('permissões de anexos', () => {
     const { user, cookie } = await criarUsuarioComSessao('inspetor');
     const meuFiscal = await criarFiscal('Meu', user.id);
     const outro = await criarFiscal('Outro');
-    const { demanda: minhaEmAnalise } = await demandaBase({ fiscalId: meuFiscal.id, status: 'em_analise', origem: 'campo' });
+    const { demanda: minhaEmAnalise } = await demandaBase({
+      fiscalId: meuFiscal.id,
+      status: 'em_analise',
+      origem: 'campo',
+    });
     const { demanda: alheia } = await demandaBase({ fiscalId: outro.id });
 
     await enviar(cookie, minhaEmAnalise.id, PDF).expect(201);

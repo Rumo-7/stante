@@ -46,8 +46,7 @@ export function descrever(tipo: TipoHistorico, dados: Dados): string {
           ? `Demanda importada da planilha (processo SEI ${texto(dados.processoSei)})`
           : 'Demanda importada da planilha';
       }
-      if (dados.origem === 'campo') return 'Demanda aberta em campo (aguardando validação do gestor)';
-      return dados.processoSei ? `Demanda criada (processo SEI ${texto(dados.processoSei)})` : 'Demanda criada';
+      return dados.origem === 'campo' ? 'Demanda aberta em campo (aguardando validação do gestor)' : 'Demanda criada';
     case 'validada':
       return 'Demanda validada pelo gestor';
     case 'status_alterado': {

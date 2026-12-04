@@ -182,12 +182,22 @@ function LinhaUsuario({
         ) : (
           <>
             {usuario.status !== 'ativo' && (
-              <button type="button" className="btn-primary" disabled={bloqueado} onClick={() => aplicar({ status: 'ativo' })}>
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={bloqueado}
+                onClick={() => aplicar({ status: 'ativo' })}
+              >
                 {usuario.status === 'pendente' ? 'Aprovar' : 'Reativar'}
               </button>
             )}
             {usuario.status !== 'bloqueado' && (
-              <button type="button" className="btn-secondary" disabled={bloqueado} onClick={() => aplicar({ status: 'bloqueado' })}>
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={bloqueado}
+                onClick={() => aplicar({ status: 'bloqueado' })}
+              >
                 {usuario.status === 'pendente' ? 'Recusar' : 'Bloquear'}
               </button>
             )}
@@ -232,7 +242,11 @@ export function Usuarios() {
         <div className="filtros-row">
           <div className="field-group">
             <label htmlFor="filtro-usuarios">Mostrar</label>
-            <select id="filtro-usuarios" value={filtro} onChange={(e) => setFiltro(e.target.value as '' | StatusUsuario)}>
+            <select
+              id="filtro-usuarios"
+              value={filtro}
+              onChange={(e) => setFiltro(e.target.value as '' | StatusUsuario)}
+            >
               {FILTROS.map((opcao) => (
                 <option key={opcao.valor} value={opcao.valor}>
                   {opcao.rotulo}

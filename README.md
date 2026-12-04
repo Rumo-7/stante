@@ -103,7 +103,7 @@ npm run dev:web                           # abra http://localhost:5173
 
 Entre com o e-mail e a senha do gestor definidos em `SEED_ADMIN_*`. Outras contas se cadastram pela tela de login e são aprovadas pelo gestor na tela **Usuários**.
 
-**Testes e verificação:** `npm run typecheck` (na raiz) e `npm test` (em `apps/api`). Os testes de integração usam um banco separado e **apagam os dados dele**: crie o `stante_test`, copie `apps/api/.env.test.example` para `apps/api/.env.test` e rode `npm run db:test:prepare` uma vez.
+**Testes e verificação:** `npm run lint`, `npm run format:check`, `npm run typecheck` e `npm test` (todos na raiz). Os testes de integração usam um banco separado e **apagam os dados dele**: crie o `stante_test`, copie `apps/api/.env.test.example` para `apps/api/.env.test` e rode `npm run db:test:prepare` uma vez.
 
 **Estrutura:** `apps/api` (Node, Express, Prisma), `apps/web` (React, Vite), `packages/shared` (regras de prazo e schemas Zod usados pelos dois lados).
 

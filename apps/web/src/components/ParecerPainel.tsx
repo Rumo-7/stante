@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { adicionarDias, DIAS_MAXIMOS_DO_PARECER, hojeNoFuso, periodoDoParecerSchema } from '@stante/shared';
@@ -41,11 +41,15 @@ export function ParecerPainel() {
   const [textoEditado, setTextoEditado] = useState('');
   const [editando, setEditando] = useState(false);
   const [copiado, setCopiado] = useState(false);
-  useEffect(() => {
+  // Trocou o parecer na tela: a edição recomeça do texto dele. Começa em undefined para
+  // valer também se já houver um parecer aberto na primeira renderização
+  const [abertoAnterior, setAbertoAnterior] = useState<Parecer | undefined>(undefined);
+  if (aberto !== abertoAnterior) {
+    setAbertoAnterior(aberto);
     setTextoEditado(aberto?.texto ?? '');
     setEditando(false);
     setCopiado(false);
-  }, [aberto]);
+  }
 
   const iaDisponivel = configuracao.data?.iaDisponivel ?? false;
   const semDemandas = fatos.data?.demandas.recebidas === 0;
@@ -115,16 +119,17 @@ export function ParecerPainel() {
             <label htmlFor="parecer-ate">Até</label>
             <input type="date" id="parecer-ate" value={ate} onChange={(e) => setAte(e.target.value)} />
           </div>
-          <button type="button" className="btn-primary" disabled={!periodoValido.success || !iaDisponivel || gerar.isPending || semDemandas} onClick={pedir}>
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={!periodoValido.success || !iaDisponivel || gerar.isPending || semDemandas}
+            onClick={pedir}
+          >
             {gerar.isPending ? 'A Sentinela está redigindo…' : 'Gerar minuta'}
           </button>
         </div>
-        {!periodoValido.success && (
-          <p className="form-message error">{periodoValido.error.issues[0]?.message}</p>
-        )}
-        {gerar.isPending && (
-          <p className="filtros-nota">Isso pode levar até um minuto. Não feche esta página.</p>
-        )}
+        {!periodoValido.success && <p className="form-message error">{periodoValido.error.issues[0]?.message}</p>}
+        {gerar.isPending && <p className="filtros-nota">Isso pode levar até um minuto. Não feche esta página.</p>}
         {gerar.error && (
           <p className="form-message error" role="alert">
             {mensagemDeErro(gerar.error)}
@@ -143,12 +148,30 @@ export function ParecerPainel() {
             <p className="empty-state">Não há demandas recebidas neste período.</p>
           ) : (
             <div className="fatos-grade">
-              <div><strong>{fatos.data.demandas.recebidas}</strong><span>recebidas</span></div>
-              <div><strong>{fatos.data.demandas.concluidas}</strong><span>concluídas ({pct(fatos.data.demandas.taxaConclusaoPct)})</span></div>
-              <div><strong>{pct(fatos.data.demandas.pontualidadePct)}</strong><span>dentro do prazo</span></div>
-              <div><strong>{formatarDias(fatos.data.demandas.tempoMedianoParaConcluirDias)}</strong><span>tempo mediano</span></div>
-              <div><strong>{fatos.data.demandas.vencidas}</strong><span>vencidas hoje</span></div>
-              <div><strong>{fatos.data.demandas.reaberturas}</strong><span>reabertas</span></div>
+              <div>
+                <strong>{fatos.data.demandas.recebidas}</strong>
+                <span>recebidas</span>
+              </div>
+              <div>
+                <strong>{fatos.data.demandas.concluidas}</strong>
+                <span>concluídas ({pct(fatos.data.demandas.taxaConclusaoPct)})</span>
+              </div>
+              <div>
+                <strong>{pct(fatos.data.demandas.pontualidadePct)}</strong>
+                <span>dentro do prazo</span>
+              </div>
+              <div>
+                <strong>{formatarDias(fatos.data.demandas.tempoMedianoParaConcluirDias)}</strong>
+                <span>tempo mediano</span>
+              </div>
+              <div>
+                <strong>{fatos.data.demandas.vencidas}</strong>
+                <span>vencidas hoje</span>
+              </div>
+              <div>
+                <strong>{fatos.data.demandas.reaberturas}</strong>
+                <span>reabertas</span>
+              </div>
             </div>
           )}
           <details className="como-decide">
@@ -158,7 +181,9 @@ export function ParecerPainel() {
                 <li key={item}>{item}</li>
               ))}
             </ul>
-            <p className="card-subtitle">O sistema não registra isto; a minuta avisa que esses dados não estão disponíveis.</p>
+            <p className="card-subtitle">
+              O sistema não registra isto; a minuta avisa que esses dados não estão disponíveis.
+            </p>
           </details>
         </section>
       )}
@@ -190,7 +215,10 @@ export function ParecerPainel() {
           {aberto.numerosParaConferir.length > 0 && (
             <div className="aviso-conferencia" role="alert">
               <strong>Confira estes números no texto:</strong> {aberto.numerosParaConferir.join(', ')}.
-              <span> Eles não constam nos dados que a IA recebeu, então podem ter sido inventados ou mal copiados.</span>
+              <span>
+                {' '}
+                Eles não constam nos dados que a IA recebeu, então podem ter sido inventados ou mal copiados.
+              </span>
             </div>
           )}
 
@@ -219,8 +247,8 @@ export function ParecerPainel() {
           )}
           <p className="filtros-nota">
             Edições feitas aqui não são salvas no sistema: copie ou imprima depois de revisar. A minuta original fica
-            guardada no histórico. <strong>Para um PDF limpo</strong>, na janela de impressão abra "Mais configurações" e
-            desmarque <strong>"Cabeçalhos e rodapés"</strong> (o navegador guarda a escolha).
+            guardada no histórico. <strong>Para um PDF limpo</strong>, na janela de impressão abra "Mais configurações"
+            e desmarque <strong>"Cabeçalhos e rodapés"</strong> (o navegador guarda a escolha).
           </p>
         </section>
       )}
@@ -241,7 +269,9 @@ export function ParecerPainel() {
               </span>
               <span className="usuario-email">
                 {formatarInstante(item.criadoEm)} · {item.geradoPor ?? 'usuário removido'}
-                {item.numerosParaConferir.length > 0 ? ` · ${item.numerosParaConferir.length} número(s) a conferir` : ''}
+                {item.numerosParaConferir.length > 0
+                  ? ` · ${item.numerosParaConferir.length} número(s) a conferir`
+                  : ''}
               </span>
             </li>
           ))}
@@ -250,4 +280,3 @@ export function ParecerPainel() {
     </div>
   );
 }
-

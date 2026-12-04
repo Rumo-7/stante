@@ -37,7 +37,8 @@ async function main() {
     if (!email || !Number.isInteger(fiscalId)) throw new Error('Uso: vincular-fiscal <email> <fiscalId>');
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) throw new Error(`Nenhum usuário com o e-mail ${email}.`);
-    if (user.perfil !== 'inspetor') throw new Error('Só usuários com perfil inspetor podem ser vinculados a um fiscal.');
+    if (user.perfil !== 'inspetor')
+      throw new Error('Só usuários com perfil inspetor podem ser vinculados a um fiscal.');
     await prisma.fiscal.update({ where: { id: fiscalId }, data: { userId: user.id } });
     console.log(`${email} vinculado ao fiscal ${fiscalId}.`);
     return;

@@ -42,11 +42,7 @@ export function dataIsoValida(valor: string): boolean {
   if (!partes) return false;
   const [, ano, mes, dia] = partes.map(Number) as [number, number, number, number];
   const data = new Date(Date.UTC(ano, mes - 1, dia));
-  return (
-    data.getUTCFullYear() === ano &&
-    data.getUTCMonth() === mes - 1 &&
-    data.getUTCDate() === dia
-  );
+  return data.getUTCFullYear() === ano && data.getUTCMonth() === mes - 1 && data.getUTCDate() === dia;
 }
 
 function paraUtc(dataIso: string): number {
@@ -111,7 +107,14 @@ export function inicioDoDia(dataIso: string, fuso: string = FUSO_NEGOCIO): Date 
   }).formatToParts(new Date(meiaNoiteUtc));
   const campo = (tipo: string) => Number(partes.find((p) => p.type === tipo)?.value);
   // Que horas são, no fuso, naquele instante UTC: a diferença é o deslocamento do fuso
-  const comoLocal = Date.UTC(campo('year'), campo('month') - 1, campo('day'), campo('hour'), campo('minute'), campo('second'));
+  const comoLocal = Date.UTC(
+    campo('year'),
+    campo('month') - 1,
+    campo('day'),
+    campo('hour'),
+    campo('minute'),
+    campo('second'),
+  );
   return new Date(meiaNoiteUtc - (comoLocal - meiaNoiteUtc));
 }
 

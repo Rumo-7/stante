@@ -98,9 +98,7 @@ export function avaliarRisco(demanda: DemandaParaRisco, contexto: ContextoDeRisc
     const urgente = restantes <= DIAS_PARA_URGENCIA_SEM_FISCAL;
     motivos.push({
       pontos: urgente ? 2 : 1,
-      texto: urgente
-        ? `Sem fiscal atribuído e faltam só ${dias(restantes)}.`
-        : 'Sem fiscal atribuído.',
+      texto: urgente ? `Sem fiscal atribuído e faltam só ${dias(restantes)}.` : 'Sem fiscal atribuído.',
     });
   } else if (contexto.cargaTipicaDaEquipe !== null) {
     const carga = contexto.cargaDoFiscal.get(demanda.fiscalId) ?? 0;

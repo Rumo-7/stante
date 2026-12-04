@@ -1,12 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { DIAS_PRAZO_PADRAO } from '@stante/shared';
 import { mensagemDeErro } from '../api/cliente';
-import {
-  baixarModeloCsv,
-  useImportarDemandas,
-  usePreviaImportacao,
-  type ResultadoImportacao,
-} from '../api/importacao';
+import { baixarModeloCsv, useImportarDemandas, usePreviaImportacao, type ResultadoImportacao } from '../api/importacao';
 import { formatarData } from '../util/data';
 import { Modal } from './Modal';
 
@@ -75,8 +70,8 @@ export function ImportarCsvModal({ onFechar }: { onFechar: () => void }) {
             />
             <small className="campo-dica">
               Colunas obrigatórias: <strong>Órgão demandante</strong> e <strong>Assunto</strong>. Também são lidas:
-              Processo SEI, Data de recebimento, Prazo, Responsável, Situação, Tipo e Nº do documento e Observações.
-              Sem prazo, vale {DIAS_PRAZO_PADRAO} dias a partir do recebimento.{' '}
+              Processo SEI, Data de recebimento, Prazo, Responsável, Situação, Tipo e Nº do documento e Observações. Sem
+              prazo, vale {DIAS_PRAZO_PADRAO} dias a partir do recebimento.{' '}
               <button type="button" className="link-botao" onClick={baixarModeloCsv}>
                 Baixar modelo
               </button>

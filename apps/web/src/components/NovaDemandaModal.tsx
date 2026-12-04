@@ -148,136 +148,54 @@ export function NovaDemandaModal({ onFechar }: { onFechar: () => void }) {
   return (
     <Modal titulo="Nova Demanda" onFechar={onFechar}>
       <form onSubmit={aoEnviar} noValidate>
-          {ehGestor && <PreenchimentoSei configuracao={configuracaoSei.data} onLido={aoLerDocumento} />}
-
-          {leitura && (
-            <div className="sei-resultado" role="status">
-              <strong>
-                Campos preenchidos a partir do documento{leitura.usouIa ? ', com ajuda da IA' : ''}. Confira antes de
-                criar.
-              </strong>
-              {leitura.avisos.length > 0 && (
-                <ul>
-                  {leitura.avisos.map((aviso) => (
-                    <li key={aviso}>{aviso}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-
-          <div className="field-group">
-            <label htmlFor="demandante">Demandante</label>
-            <select
-              id="demandante"
-              className={classeLido('demandanteId')}
-              value={campos.demandanteId}
-              onChange={alterar('demandanteId')}
-              required
-            >
-              <option value="" disabled>
-                {demandantes.isPending ? 'Carregando…' : 'Selecione o órgão'}
+        <div className="field-group">
+          <label htmlFor="demandante">Demandante</label>
+          <select id="demandante" value={campos.demandanteId} onChange={alterar('demandanteId')} required>
+            <option value="" disabled>
+              {demandantes.isPending ? 'Carregando…' : 'Selecione o órgão'}
+            </option>
+            {demandantes.data?.map((demandante) => (
+              <option key={demandante.id} value={demandante.id}>
+                {demandante.nome}
               </option>
-              {demandantes.data?.map((demandante) => (
-                <option key={demandante.id} value={demandante.id}>
-                  {demandante.nome}
-                </option>
-              ))}
-              <option value="outro">Outro</option>
-            </select>
-          </div>
+            ))}
+            <option value="outro">Outro</option>
+          </select>
+        </div>
 
-          {campos.demandanteId === 'outro' && (
-            <div className="field-group">
-              <label htmlFor="outro-orgao">Qual órgão?</label>
-              <input
-                type="text"
-                id="outro-orgao"
-                className={classeLido('outroNome')}
-                placeholder="Digite o nome do órgão"
-                value={campos.outroNome}
-                onChange={alterar('outroNome')}
-              />
-            </div>
-          )}
-
+        {campos.demandanteId === 'outro' && (
           <div className="field-group">
-            <label htmlFor="assunto">Assunto</label>
+            <label htmlFor="outro-orgao">Qual órgão?</label>
             <input
               type="text"
-              id="assunto"
-              className={classeLido('assunto')}
-              placeholder="Ex: Laudo de insalubridade — Empresa X"
-              value={campos.assunto}
-              onChange={alterar('assunto')}
-              required
+              id="outro-orgao"
+              placeholder="Digite o nome do órgão"
+              value={campos.outroNome}
+              onChange={alterar('outroNome')}
             />
           </div>
+        )}
 
-          {ehGestor && (
-            <div className="field-group">
-              <label htmlFor="fiscal">Fiscal responsável</label>
-              <SeletorFiscal
-                id="fiscal"
-                valor={campos.fiscalId}
-                aoMudar={(fiscalId) => setCampos((atual) => ({ ...atual, fiscalId }))}
-                demandanteId={
-                  campos.demandanteId && campos.demandanteId !== 'outro' ? Number(campos.demandanteId) : null
-                }
-              />
-            </div>
-          )}
+        <div className="field-group">
+          <label htmlFor="assunto">Assunto</label>
+          <input
+            type="text"
+            id="assunto"
+            placeholder="Ex: Laudo de insalubridade — Empresa X"
+            value={campos.assunto}
+            onChange={alterar('assunto')}
+            required
+          />
+        </div>
 
+        {ehGestor && (
           <div className="field-group">
-            <label htmlFor="processo-sei">Processo SEI (opcional)</label>
-            <input
-              type="text"
-              id="processo-sei"
-              className={classeLido('processoSei')}
-              placeholder="Ex: 25000.012345/2026-11"
-              value={campos.processoSei}
-              onChange={alterar('processoSei')}
-            />
-          </div>
-
-          <div className="field-group">
-            <label htmlFor="recebida-em">Data de recebimento (opcional)</label>
-            <input
-              type="date"
-              id="recebida-em"
-              className={classeLido('recebidaEm')}
-              value={campos.recebidaEm}
-              max={hojeNoFuso()}
-              onChange={alterarRecebimento}
-            />
-          </div>
-
-          <div className="field-group">
-            <label htmlFor="prazo">Prazo</label>
-            <input
-              type="date"
-              id="prazo"
-              className={classeLido('prazo')}
-              value={campos.prazo}
-              onChange={alterarPrazo}
-              required
-            />
-            <small className="campo-dica">
-              {preenchidos.includes('prazo')
-                ? 'Prazo indicado no documento.'
-                : `Calculado automaticamente: ${DIAS_PRAZO_PADRAO} dias a partir ${campos.recebidaEm ? 'do recebimento' : 'de hoje'}.`}{' '}
-              Ajuste se o órgão indicou outra data.
-            </small>
-          </div>
-
-          <div className="field-group">
-            <label htmlFor="anexos">Anexos (PDF, DOC, DOCX, PNG ou JPG)</label>
-            <input
-              type="file"
-              id="anexos"
-              multiple
-              accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
-              onChange={(e) => setArquivos(Array.from(e.target.files ?? []))}
+            <label htmlFor="fiscal">Fiscal responsável</label>
+            <SeletorFiscal
+              id="fiscal"
+              valor={campos.fiscalId}
+              aoMudar={(fiscalId) => setCampos((atual) => ({ ...atual, fiscalId }))}
+              demandanteId={campos.demandanteId && campos.demandanteId !== 'outro' ? Number(campos.demandanteId) : null}
             />
             {anexoSei && (
               <small className="campo-dica">
@@ -288,25 +206,45 @@ export function NovaDemandaModal({ onFechar }: { onFechar: () => void }) {
               </small>
             )}
           </div>
+        )}
 
-          {!ehGestor && (
-            <p className="modal-dica">
-              A demanda será registrada como aberta em campo e ficará em análise até um gestor validá-la.
-            </p>
-          )}
+        <div className="field-group">
+          <label htmlFor="prazo">Prazo</label>
+          <input type="date" id="prazo" value={campos.prazo} onChange={alterar('prazo')} required />
+          <small className="campo-dica">
+            Calculado automaticamente: {DIAS_PRAZO_PADRAO} dias a partir de hoje. Ajuste se o órgão indicou outra data.
+          </small>
+        </div>
 
-          <p className={`form-message ${mensagem ? 'error' : ''}`} role="alert">
-            {mensagem}
+        <div className="field-group">
+          <label htmlFor="anexos">Anexos (PDF, DOC ou DOCX)</label>
+          <input
+            type="file"
+            id="anexos"
+            multiple
+            accept=".pdf,.doc,.docx"
+            onChange={(e) => setArquivos(Array.from(e.target.files ?? []))}
+          />
+        </div>
+
+        {!ehGestor && (
+          <p className="modal-dica">
+            A demanda será registrada como aberta em campo e ficará em análise até um gestor validá-la.
           </p>
+        )}
 
-          <div className="modal-actions">
-            <button type="button" className="btn-secondary" onClick={onFechar}>
-              Cancelar
-            </button>
-            <button type="submit" className="btn-primary" disabled={enviando}>
-              {enviando ? 'Criando…' : 'Criar demanda'}
-            </button>
-          </div>
+        <p className={`form-message ${mensagem ? 'error' : ''}`} role="alert">
+          {mensagem}
+        </p>
+
+        <div className="modal-actions">
+          <button type="button" className="btn-secondary" onClick={onFechar}>
+            Cancelar
+          </button>
+          <button type="submit" className="btn-primary" disabled={enviando}>
+            {enviando ? 'Criando…' : 'Criar demanda'}
+          </button>
+        </div>
       </form>
     </Modal>
   );

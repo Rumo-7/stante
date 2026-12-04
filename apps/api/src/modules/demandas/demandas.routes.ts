@@ -17,12 +17,7 @@ import { env } from '../../env';
 import { ErroHttp } from '../../http/erros';
 import { validar } from '../../http/validar';
 import { ehIdValido } from '../../utils/validacao';
-import {
-  descartarArquivos,
-  gravarArquivos,
-  paraCriacao,
-  validarArquivos,
-} from '../anexos/arquivos';
+import { descartarArquivos, gravarArquivos, paraCriacao, validarArquivos } from '../anexos/arquivos';
 import { arquivosDaRequisicao, receberAnexos } from '../anexos/upload';
 import { listarHistorico, registrar, type EventoHistorico } from '../historico/historico';
 import {

@@ -31,7 +31,14 @@ const RICARDO = 'Ricardo Alves';
 const FERNANDA = 'Fernanda Costa';
 
 /** Demanda já concluída: serve de histórico para pontualidade, tempo médio, tendência e Radar. */
-type Concluida = [demandante: string, assunto: string, criadaHa: number, concedido: number, usou: number, fiscal: string];
+type Concluida = [
+  demandante: string,
+  assunto: string,
+  criadaHa: number,
+  concedido: number,
+  usou: number,
+  fiscal: string,
+];
 
 const CONCLUIDAS: Concluida[] = [
   // MPT: volume alto e entrega pontual
@@ -98,23 +105,137 @@ interface EmCurso {
 }
 
 const EM_CURSO: EmCurso[] = [
-  { demandante: MPT, assunto: 'Laudo de insalubridade — Frigorífico Boa Carne', criadaHa: 40, concedido: 36, status: 'aberta', fiscal: CARLOS },
-  { demandante: MPT, assunto: 'Vistoria por acidente fatal — Construtora Alfa', criadaHa: 12, concedido: 14, status: 'em_andamento', fiscal: PATRICIA },
-  { demandante: MPT, assunto: 'Atualização cadastral de empresas', criadaHa: 22, concedido: 23, status: 'em_andamento', fiscal: FERNANDA },
-  { demandante: JT, assunto: 'Perícia ergonômica — Central de atendimento Beta', criadaHa: 6, concedido: 10, status: 'aberta', fiscal: RICARDO },
-  { demandante: JT, assunto: 'Perícia de condições de trabalho — Armazém Lambda', criadaHa: 9, concedido: 12, status: 'em_andamento', fiscal: CARLOS },
-  { demandante: SIND, assunto: 'Denúncia de ruído excessivo — Metalúrgica Gama', criadaHa: 20, concedido: 32, status: 'em_andamento', fiscal: FERNANDA },
-  { demandante: SIND, assunto: 'Avaliação de EPIs — Frigorífico Kappa', criadaHa: 15, concedido: 75, status: 'aberta', fiscal: RICARDO },
-  { demandante: MPE, assunto: 'Investigação de intoxicação — Usina Delta', criadaHa: 3, concedido: 48, status: 'aberta', fiscal: CARLOS },
-  { demandante: MPE, assunto: 'Apuração de adoecimento — Call center Ômega', criadaHa: 8, concedido: 15, status: 'aberta', fiscal: CARLOS },
-  { demandante: CISTT, assunto: 'Relatório de ações do 2º semestre', criadaHa: 5, concedido: 30, status: 'aberta', fiscal: null },
-  { demandante: MTE, assunto: 'Inspeção conjunta — Terminal portuário Sigma', criadaHa: 5, concedido: 12, status: 'aberta', fiscal: CARLOS },
-  { demandante: UPA, assunto: 'Acidente com material biológico — Hospital Eta', criadaHa: 4, concedido: 7, status: 'aberta', fiscal: null },
-  { demandante: UBS, assunto: 'Notificação de LER/DORT — Escola Épsilon', criadaHa: 2, concedido: 10, status: 'aberta', fiscal: PATRICIA },
-  { demandante: CID, assunto: 'Denúncia de falta de ventilação — Padaria Pão Quente', criadaHa: 10, concedido: 15, status: 'aberta', fiscal: RICARDO },
+  {
+    demandante: MPT,
+    assunto: 'Laudo de insalubridade — Frigorífico Boa Carne',
+    criadaHa: 40,
+    concedido: 36,
+    status: 'aberta',
+    fiscal: CARLOS,
+  },
+  {
+    demandante: MPT,
+    assunto: 'Vistoria por acidente fatal — Construtora Alfa',
+    criadaHa: 12,
+    concedido: 14,
+    status: 'em_andamento',
+    fiscal: PATRICIA,
+  },
+  {
+    demandante: MPT,
+    assunto: 'Atualização cadastral de empresas',
+    criadaHa: 22,
+    concedido: 23,
+    status: 'em_andamento',
+    fiscal: FERNANDA,
+  },
+  {
+    demandante: JT,
+    assunto: 'Perícia ergonômica — Central de atendimento Beta',
+    criadaHa: 6,
+    concedido: 10,
+    status: 'aberta',
+    fiscal: RICARDO,
+  },
+  {
+    demandante: JT,
+    assunto: 'Perícia de condições de trabalho — Armazém Lambda',
+    criadaHa: 9,
+    concedido: 12,
+    status: 'em_andamento',
+    fiscal: CARLOS,
+  },
+  {
+    demandante: SIND,
+    assunto: 'Denúncia de ruído excessivo — Metalúrgica Gama',
+    criadaHa: 20,
+    concedido: 32,
+    status: 'em_andamento',
+    fiscal: FERNANDA,
+  },
+  {
+    demandante: SIND,
+    assunto: 'Avaliação de EPIs — Frigorífico Kappa',
+    criadaHa: 15,
+    concedido: 75,
+    status: 'aberta',
+    fiscal: RICARDO,
+  },
+  {
+    demandante: MPE,
+    assunto: 'Investigação de intoxicação — Usina Delta',
+    criadaHa: 3,
+    concedido: 48,
+    status: 'aberta',
+    fiscal: CARLOS,
+  },
+  {
+    demandante: MPE,
+    assunto: 'Apuração de adoecimento — Call center Ômega',
+    criadaHa: 8,
+    concedido: 15,
+    status: 'aberta',
+    fiscal: CARLOS,
+  },
+  {
+    demandante: CISTT,
+    assunto: 'Relatório de ações do 2º semestre',
+    criadaHa: 5,
+    concedido: 30,
+    status: 'aberta',
+    fiscal: null,
+  },
+  {
+    demandante: MTE,
+    assunto: 'Inspeção conjunta — Terminal portuário Sigma',
+    criadaHa: 5,
+    concedido: 12,
+    status: 'aberta',
+    fiscal: CARLOS,
+  },
+  {
+    demandante: UPA,
+    assunto: 'Acidente com material biológico — Hospital Eta',
+    criadaHa: 4,
+    concedido: 7,
+    status: 'aberta',
+    fiscal: null,
+  },
+  {
+    demandante: UBS,
+    assunto: 'Notificação de LER/DORT — Escola Épsilon',
+    criadaHa: 2,
+    concedido: 10,
+    status: 'aberta',
+    fiscal: PATRICIA,
+  },
+  {
+    demandante: CID,
+    assunto: 'Denúncia de falta de ventilação — Padaria Pão Quente',
+    criadaHa: 10,
+    concedido: 15,
+    status: 'aberta',
+    fiscal: RICARDO,
+  },
   // Abertas em campo pela inspetora de demonstração, aguardando a validação do gestor
-  { demandante: CID, assunto: 'Denúncia de trabalho em altura sem proteção — Obra Theta', criadaHa: 1, concedido: 7, status: 'em_analise', fiscal: PATRICIA, campo: true },
-  { demandante: CID, assunto: 'Calor excessivo em fundição — Indústria Iota', criadaHa: 0, concedido: 9, status: 'em_analise', fiscal: PATRICIA, campo: true },
+  {
+    demandante: CID,
+    assunto: 'Denúncia de trabalho em altura sem proteção — Obra Theta',
+    criadaHa: 1,
+    concedido: 7,
+    status: 'em_analise',
+    fiscal: PATRICIA,
+    campo: true,
+  },
+  {
+    demandante: CID,
+    assunto: 'Calor excessivo em fundição — Indústria Iota',
+    criadaHa: 0,
+    concedido: 9,
+    status: 'em_analise',
+    fiscal: PATRICIA,
+    campo: true,
+  },
 ];
 
 function conferirAmbiente() {
@@ -154,12 +275,25 @@ async function main() {
 
   const fiscais = new Map((await prisma.fiscal.findMany()).map((f) => [f.nome, f.id]));
   const demandantes = new Map((await prisma.demandante.findMany()).map((d) => [d.nome, d.id]));
-  const idFiscal = (nome: string) => fiscais.get(nome) ?? (() => { throw new Error(`Fiscal não encontrado: ${nome} (rode npm run db:seed antes)`); })();
-  const idDemandante = (nome: string) => demandantes.get(nome) ?? (() => { throw new Error(`Demandante não encontrado: ${nome} (rode npm run db:seed antes)`); })();
+  const idFiscal = (nome: string) =>
+    fiscais.get(nome) ??
+    (() => {
+      throw new Error(`Fiscal não encontrado: ${nome} (rode npm run db:seed antes)`);
+    })();
+  const idDemandante = (nome: string) =>
+    demandantes.get(nome) ??
+    (() => {
+      throw new Error(`Demandante não encontrado: ${nome} (rode npm run db:seed antes)`);
+    })();
 
   const inspetor = await garantirContaDemo('Patrícia Souza (demo)', 'inspetor@stante.local', 'inspetor', senha);
   await prisma.fiscal.update({ where: { id: idFiscal(PATRICIA) }, data: { userId: inspetor.id } });
-  const representante = await garantirContaDemo('Representante MPT (demo)', 'representante@stante.local', 'representante', senha);
+  const representante = await garantirContaDemo(
+    'Representante MPT (demo)',
+    'representante@stante.local',
+    'representante',
+    senha,
+  );
   await prisma.user.update({ where: { id: representante.id }, data: { demandanteId: idDemandante(MPT) } });
 
   // Cascata do banco leva anexos, histórico e notificações das demandas
@@ -181,7 +315,11 @@ async function main() {
         historico: {
           create: [
             { tipo: 'criada', dados: { origem: 'planejada' }, createdAt: instanteHa(criadaHa) },
-            { tipo: 'status_alterado', dados: { de: 'em_andamento', para: 'concluida' }, createdAt: instanteHa(concluidaHa) },
+            {
+              tipo: 'status_alterado',
+              dados: { de: 'em_andamento', para: 'concluida' },
+              createdAt: instanteHa(concluidaHa),
+            },
           ],
         },
       },
@@ -190,10 +328,19 @@ async function main() {
 
   for (const d of EM_CURSO) {
     const historico: Prisma.HistoricoDemandaCreateWithoutDemandaInput[] = [
-      { tipo: 'criada', dados: { origem: d.campo ? 'campo' : 'planejada' }, createdAt: instanteHa(d.criadaHa), autor: d.campo ? { connect: { id: inspetor.id } } : undefined },
+      {
+        tipo: 'criada',
+        dados: { origem: d.campo ? 'campo' : 'planejada' },
+        createdAt: instanteHa(d.criadaHa),
+        autor: d.campo ? { connect: { id: inspetor.id } } : undefined,
+      },
     ];
     if (d.status === 'em_andamento') {
-      historico.push({ tipo: 'status_alterado', dados: { de: 'aberta', para: 'em_andamento' }, createdAt: instanteHa(Math.max(d.criadaHa - 2, 0)) });
+      historico.push({
+        tipo: 'status_alterado',
+        dados: { de: 'aberta', para: 'em_andamento' },
+        createdAt: instanteHa(Math.max(d.criadaHa - 2, 0)),
+      });
     }
     await prisma.demanda.create({
       data: {

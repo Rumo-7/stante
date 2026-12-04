@@ -10,5 +10,10 @@ export const idOpcional = z.preprocess(
     if (typeof valor === 'string' && valor.trim() !== '') return Number(valor);
     return valor;
   },
-  z.number({ invalid_type_error: 'Identificador inválido.' }).int().positive('Identificador inválido.').nullable().optional(),
+  z
+    .number({ invalid_type_error: 'Identificador inválido.' })
+    .int()
+    .positive('Identificador inválido.')
+    .nullable()
+    .optional(),
 );

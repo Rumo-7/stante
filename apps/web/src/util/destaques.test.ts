@@ -43,11 +43,22 @@ describe('calcularDestaques', () => {
 
   it('pontualidade: melhor e pior, só com amostra mínima e ao menos dois órgãos para comparar', () => {
     const bom = orgao(1, 'Pontual', { recebidas: 4, concluidas: 4, noPrazo: 4, pontualidade: 1 });
-    const ruim = orgao(2, 'Atrasado', { recebidas: 5, concluidas: 3, noPrazo: 1, foraDoPrazo: 2, vencidas: 2, pontualidade: 0.2 });
+    const ruim = orgao(2, 'Atrasado', {
+      recebidas: 5,
+      concluidas: 3,
+      noPrazo: 1,
+      foraDoPrazo: 2,
+      vencidas: 2,
+      pontualidade: 0.2,
+    });
 
     const lista = calcularDestaques([bom, ruim], 9);
     expect(destaque(lista, 'pontual')).toMatchObject({ orgao: 'Pontual', detalhe: '100% dentro do prazo' });
-    expect(destaque(lista, 'atrasado')).toMatchObject({ orgao: 'Atrasado', detalhe: '20% dentro do prazo', tom: 'atencao' });
+    expect(destaque(lista, 'atrasado')).toMatchObject({
+      orgao: 'Atrasado',
+      detalhe: '20% dentro do prazo',
+      tom: 'atencao',
+    });
 
     // Um órgão sozinho não tem com quem ser comparado
     expect(chaves(calcularDestaques([bom], 4))).not.toContain('pontual');
@@ -56,7 +67,14 @@ describe('calcularDestaques', () => {
   it('"1 de 1 = 100%" não vira destaque: abaixo da amostra mínima o órgão é ignorado nas comparações', () => {
     const amostraPequena = orgao(1, 'Sortudo', { recebidas: 1, concluidas: 1, noPrazo: 1, pontualidade: 1 });
     const bom = orgao(2, 'Consistente', { recebidas: 5, concluidas: 5, noPrazo: 4, foraDoPrazo: 1, pontualidade: 0.8 });
-    const ruim = orgao(3, 'Atrasado', { recebidas: 4, concluidas: 3, noPrazo: 1, foraDoPrazo: 2, vencidas: 1, pontualidade: 0.25 });
+    const ruim = orgao(3, 'Atrasado', {
+      recebidas: 4,
+      concluidas: 3,
+      noPrazo: 1,
+      foraDoPrazo: 2,
+      vencidas: 1,
+      pontualidade: 0.25,
+    });
 
     const lista = calcularDestaques([amostraPequena, bom, ruim], 10);
 
@@ -92,7 +110,10 @@ describe('calcularDestaques', () => {
   it('vencidas: aponta o órgão com mais demandas vencidas hoje, se houver alguma', () => {
     const a = orgao(1, 'A', { recebidas: 5, vencidas: 1 });
     const b = orgao(2, 'B', { recebidas: 8, vencidas: 3 });
-    expect(destaque(calcularDestaques([a, b], 13), 'vencidas')).toMatchObject({ orgao: 'B', detalhe: '3 de 8 demandas' });
+    expect(destaque(calcularDestaques([a, b], 13), 'vencidas')).toMatchObject({
+      orgao: 'B',
+      detalhe: '3 de 8 demandas',
+    });
     expect(chaves(calcularDestaques([orgao(1, 'A', { recebidas: 2 })], 2))).not.toContain('vencidas');
   });
 });
